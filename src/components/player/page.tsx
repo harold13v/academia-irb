@@ -1,12 +1,11 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
 import * as Tabs from '@radix-ui/react-tabs';
-import { AnimatePresence, m, useDragControls } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fmt } from '@/lib/fmt';
 import type { Delta } from '../live';
 import { useLive, useLiveChannels } from '../live';
@@ -76,102 +75,68 @@ function CourseProgressHead({ outline, progress }: { outline: OutlineView; progr
   );
 }
 
-/** Drawer "Progreso del curso": sheet de 70dvh en móvil (Radix Dialog + arrastre con Motion). */
-function ClassDrawer({ open, onOpenChange, outline, progress }: { open: boolean; onOpenChange: (v: boolean) => void; outline: OutlineView; progress: Prog }) {
-  const drag = useDragControls();
-  return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <AnimatePresence>
-        {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild forceMount>
-              <m.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-            </Dialog.Overlay>
-            <Dialog.Content asChild forceMount aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
-              <m.div
-                className="sheet glass"
-                style={{ height: '70dvh' }}
-                initial={{ y: '100%' }}
-                animate={{ y: 0 }}
-                exit={{ y: '100%' }}
-                transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}
-                drag="y"
-                dragControls={drag}
-                dragListener={false}
-                dragConstraints={{ top: 0, bottom: 0 }}
-                dragElastic={{ top: 0, bottom: 0.6 }}
-                onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 500) && onOpenChange(false)}
-              >
-                <div onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none', padding: '0 16px 12px', cursor: 'grab' }}>
-                  <div className="sheet-grip" />
-                  <Dialog.Title className="sr-only">Progreso del curso</Dialog.Title>
-                  <CourseProgressHead outline={outline} progress={progress} />
-                </div>
-                <div className="rscroll" style={{ paddingTop: 0 }}>
-                  <ClassList outline={outline} progress={progress} onPick={() => onOpenChange(false)} />
-                </div>
-              </m.div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
-  );
-}
+/* ───────────── encabezado de la clase (debajo del video, como en Platzi) ───────────── */
 
-/* ───────────── barra de clase (debajo del video) ───────────── */
-
-function ClassBar({ outline, onDrawer, onResources }: { outline: OutlineView; onDrawer: () => void; onResources: () => void }) {
+function LessonHead({ outline }: { outline: OutlineView }) {
   const { lesson, done, setDone } = useLessonCtx();
   const regHref = useRegHref();
   return (
-    <div className="classbar">
-      <span className="cb-badge" aria-hidden="true">
-        <CoverArt title={outline.title} small />
-        {outline.cover && <Image src={outline.cover} alt="" fill sizes="48px" />}
-      </span>
-      <div className="stack" style={{ minWidth: 0, flex: 1 }}>
-        <h1 className="cb-title clamp2">{lesson.title}</h1>
-        <span className="t-label-s c-variant tnum clamp1">
-          {lesson.kind === 'practice' ? 'Práctica guiada' : `Clase ${lesson.index + 1} de ${lesson.total}`} · {fmt(lesson.durationS)}
-          {done ? ' · Completada' : ''}
-        </span>
-      </div>
-      <div className="cb-actions">
-        {!lesson.locked && lesson.kind === 'course' && (
-          <button type="button" className={btn(done ? 'tonal' : 'tertiary', 'md', 'hide-sm')} onClick={() => setDone(!done)} aria-pressed={done}>
-            <Icon name="check_circle" fill={done} /> {done ? 'Completada' : 'Marcar completada'}
-          </button>
-        )}
-        {lesson.kind === 'practice' ? (
-          <>
-            <span className="cb-live hide-sm tnum">
-              <span className="live-dot" aria-hidden="true" />
-              <span className="stack">
-                <b>En vivo · Mar 1 dic · 7:00 p. m.</b>
-                <span>{EVENT.title}</span>
-              </span>
+    <section className="lh" aria-label="Clase">
+      <div className="lh-copy">
+        <p className="lh-over">
+          <span className="lh-course clamp1">{lesson.kind === 'practice' ? 'Práctica guiada' : outline.title}</span>
+          <span className="tnum">
+            {lesson.kind === 'practice' ? '' : `Clase ${lesson.index + 1} de ${lesson.total} · `}
+            {fmt(lesson.durationS)}
+          </span>
+          {done && (
+            <span className="lh-done">
+              <Icon name="check_circle" size={16} fill /> Completada
             </span>
-            <a className={btn('primary', 'md', 'hide-sm cta-glow')} href={regHref} onClick={trackReg}>
-              Reservar mi lugar <Icon name="arrow_forward" />
-            </a>
-          </>
+          )}
+        </p>
+        <h1 className="lh-title">{lesson.title}</h1>
+      </div>
+      <div className="lh-actions">
+        {lesson.kind === 'practice' ? (
+          <a className={btn('primary', 'md', 'cta-glow')} href={regHref} onClick={trackReg}>
+            Reservar mi lugar <Icon name="arrow_forward" />
+          </a>
         ) : (
-          <button type="button" className={btn('tertiary', 'md')} onClick={onDrawer} aria-label="Progreso del curso">
-            <Icon name="playlist_play" /> <span className="hide-sm">Clases</span>
-          </button>
-        )}
-        {lesson.next && lesson.kind === 'course' && (
-          <LessonLink href={`${lesson.basePath}/${lesson.next.slug}`} className={btn('primary', 'md', 'hide-sm')}>
-            Siguiente <Icon name="arrow_forward" />
-          </LessonLink>
+          <>
+            {lesson.prev && (
+              <LessonLink href={`${lesson.basePath}/${lesson.prev.slug}`} className={btn('tertiary', 'md', 'lh-nav')} aria-label={`Anterior: ${lesson.prev.title}`}>
+                <Icon name="arrow_back" /> <span className="hide-sm">Anterior</span>
+              </LessonLink>
+            )}
+            {!lesson.locked && (
+              <button type="button" className={btn(done ? 'tonal' : 'tertiary', 'md', 'lh-done-btn')} onClick={() => setDone(!done)} aria-pressed={done}>
+                <Icon name="check_circle" fill={done} /> <span>{done ? 'Completada' : 'Marcar completada'}</span>
+              </button>
+            )}
+            {lesson.next && (
+              <LessonLink href={`${lesson.basePath}/${lesson.next.slug}`} className={btn('primary', 'md', 'lh-nav')} aria-label={`Siguiente: ${lesson.next.title}`}>
+                <span className="hide-sm">Siguiente</span> <Icon name="arrow_forward" />
+              </LessonLink>
+            )}
+          </>
         )}
       </div>
-      <button type="button" className={btn('glass', 'md', 'res-pill')} onClick={onResources}>
-        Recursos <Icon name="expand_more" />
-      </button>
-    </div>
+    </section>
   );
+}
+
+/** true en escritorio (temario en la columna derecha); en móvil el temario es una pestaña más */
+function useDesktop() {
+  const [d, setD] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1024px)');
+    const on = () => setD(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return d;
 }
 
 /* ───────────── Fuegos: siguiente paso hacia FAM 2027 (enlace intacto) ───────────── */
@@ -232,8 +197,12 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
   const shell = useShell();
   const router = useRouter();
   const go = useLessonNav();
+  const desktop = useDesktop();
   const [tab, setTab] = useState(lesson.kind === 'practice' ? 'recursos' : 'clases');
-  const [drawer, setDrawer] = useState(false);
+  // en escritorio el temario vive en la columna derecha: la pestaña por defecto bajo el video es Comentarios
+  useEffect(() => {
+    if (desktop && tab === 'clases') setTab(kiosk ? 'recursos' : 'comentarios');
+  }, [desktop, tab, kiosk]);
   const [ask, setAsk] = useState(false);
   const [remind, setRemind] = useState(false);
   const presence = useLive((s) => s.presence);
@@ -262,11 +231,6 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
     return () => window.removeEventListener('irb:practice-closed', on);
   }, [user]);
 
-  const toResources = useCallback(() => {
-    setTab('recursos');
-    document.getElementById('rpanel')?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
-  const openDrawer = () => (window.matchMedia('(min-width: 1024px)').matches ? setTab('clases') : setDrawer(true));
   const back = lesson.kind === 'practice' ? '/' : `/cursos/${lesson.courseSlug}`;
 
   return (
@@ -313,43 +277,44 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
       </header>
 
       <main className="pp-main">
-        {(lesson.poster ?? lesson.cover) && (
-          <div className="glow-back" aria-hidden="true">
-            <Image src={(lesson.poster ?? lesson.cover)!} alt="" fill sizes="64px" quality={30} />
-          </div>
-        )}
         <VideoCard soundOn={!!user?.soundOn} onRequestNext={lesson.next ? () => go(`${lesson.basePath}/${lesson.next!.slug}`) : undefined} />
       </main>
 
-      <div className="pp-classbar">
-        <ClassBar outline={outline} onDrawer={openDrawer} onResources={toResources} />
+      <div className="pp-head">
+        <LessonHead outline={outline} />
       </div>
 
-      <aside className="pp-tabs" aria-label="Clases, comentarios y recursos">
+      <section className="pp-tabs" aria-label="Comentarios y recursos de la clase">
         <div className="rpanel" id="rpanel">
-          <AnimatePresence>{ask && <AskPanel onClose={() => setAsk(false)} />}</AnimatePresence>
+          <AnimatePresence>{ask && !desktop && <AskPanel onClose={() => setAsk(false)} />}</AnimatePresence>
           <Tabs.Root value={tab} onValueChange={setTab} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             <Tabs.List className="rtabs" aria-label="Panel de la clase">
-              <Tabs.Trigger value="clases" className="rtab">
-                Clases
-                {tab === 'clases' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
-              </Tabs.Trigger>
-              {!kiosk && <Tabs.Trigger value="comentarios" className="rtab">
-                Comentarios
-                {tab === 'comentarios' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
-              </Tabs.Trigger>}
+              {!desktop && (
+                <Tabs.Trigger value="clases" className="rtab">
+                  Clases
+                  {tab === 'clases' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
+                </Tabs.Trigger>
+              )}
+              {!kiosk && (
+                <Tabs.Trigger value="comentarios" className="rtab">
+                  <Icon name="forum" size={18} /> Comentarios
+                  {tab === 'comentarios' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
+                </Tabs.Trigger>
+              )}
               <Tabs.Trigger value="recursos" className="rtab">
-                Recursos
+                <Icon name="folder_open" size={18} /> Recursos
                 {tab === 'recursos' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
               </Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content value="clases" className="rscroll">
-              <div style={{ padding: '4px 4px 12px' }}>
-                <CourseProgressHead outline={outline} progress={progress} />
-              </div>
-              <ClassList outline={outline} progress={progress} />
-              {lesson.kind === 'practice' && <FamCard />}
-            </Tabs.Content>
+            {!desktop && (
+              <Tabs.Content value="clases" className="rscroll">
+                <div style={{ padding: '4px 4px 12px' }}>
+                  <CourseProgressHead outline={outline} progress={progress} />
+                </div>
+                <ClassList outline={outline} progress={progress} />
+                {lesson.kind === 'practice' && <FamCard />}
+              </Tabs.Content>
+            )}
             {!kiosk && (
               <Tabs.Content value="comentarios" className="rscroll">
                 <Comments lessonId={lesson.id} me={user?.name ?? null} locked={lesson.locked} />
@@ -360,11 +325,36 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
               {lesson.kind === 'practice' && <FamCard />}
             </Tabs.Content>
           </Tabs.Root>
-          {!lesson.locked && <AskDock onOpen={() => setAsk(true)} />}
+          {!lesson.locked && !desktop && <AskDock onOpen={() => setAsk(true)} />}
         </div>
-      </aside>
+      </section>
 
-      <ClassDrawer open={drawer} onOpenChange={setDrawer} outline={outline} progress={progress} />
+      {desktop && (
+        <aside className="pp-side" aria-label="Contenido del curso">
+          <div className="side-card">
+            <AnimatePresence>{ask && <AskPanel onClose={() => setAsk(false)} />}</AnimatePresence>
+            <div className="side-head">
+              <span className="side-cover" aria-hidden="true">
+                <CoverArt title={outline.title} small />
+                {outline.cover && <Image src={outline.cover} alt="" fill sizes="56px" />}
+              </span>
+              <span className="stack" style={{ minWidth: 0 }}>
+                <span className="t-overline c-variant">{lesson.kind === 'practice' ? 'Práctica' : 'Contenido del curso'}</span>
+                <b className="side-title clamp2">{lesson.kind === 'practice' ? 'Práctica guiada' : outline.title}</b>
+              </span>
+            </div>
+            <div className="side-progress">
+              <CourseProgressHead outline={outline} progress={progress} />
+            </div>
+            <div className="rscroll side-list">
+              <ClassList outline={outline} progress={progress} />
+              {lesson.kind === 'practice' && <FamCard />}
+            </div>
+            {!lesson.locked && <AskDock onOpen={() => setAsk(true)} />}
+          </div>
+        </aside>
+      )}
+
       {lesson.kind === 'practice' && <MobileFamBar />}
       {user && <ReminderSheet open={remind} onOpenChange={setRemind} />}
     </div>

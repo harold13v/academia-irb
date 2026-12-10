@@ -38,7 +38,7 @@ export function useTheme() {
   return t;
 }
 
-/** Botón sol/luna. `variant="row"` lo muestra como fila de ajustes con etiqueta. */
+/** Interruptor día/noche (barra superior). `variant="row"`: fila de ajustes con etiqueta; `variant="pill"`: selector Día · Noche. */
 export function ThemeToggle({ variant = 'icon' }: { variant?: 'icon' | 'row' | 'pill' }) {
   const t = useTheme();
   const next: Theme = t === 'dark' ? 'light' : 'dark';
@@ -58,13 +58,28 @@ export function ThemeToggle({ variant = 'icon' }: { variant?: 'icon' | 'row' | '
         ))}
       </div>
     );
+  if (variant === 'row')
+    return (
+      <button type="button" className="theme-toggle row" onClick={onClick} aria-label={label} title={label} data-theme-now={t}>
+        <span className="tt-icons" aria-hidden="true">
+          <span className="ms fill tt-sun">light_mode</span>
+          <span className="ms fill tt-moon">dark_mode</span>
+        </span>
+        <span>{t === 'dark' ? 'Modo noche' : 'Modo día'}</span>
+      </button>
+    );
+  // interruptor día/noche: sol a la izquierda, luna a la derecha y la perilla en el tema activo (se entiende sin texto)
   return (
-    <button type="button" className={variant === 'row' ? 'theme-toggle row' : 'icon-btn theme-toggle'} onClick={onClick} aria-label={label} title={label} data-theme-now={t}>
-      <span className="tt-icons" aria-hidden="true">
-        <span className="ms fill tt-sun">light_mode</span>
-        <span className="ms fill tt-moon">dark_mode</span>
+    <button type="button" role="switch" aria-checked={t === 'dark'} className="theme-switch" onClick={onClick} aria-label="Modo noche" title={label} data-theme-now={t}>
+      <span className="ms fill ts-ico ts-sun" aria-hidden="true">
+        light_mode
       </span>
-      {variant === 'row' && <span>{t === 'dark' ? 'Modo noche' : 'Modo día'}</span>}
+      <span className="ms fill ts-ico ts-moon" aria-hidden="true">
+        dark_mode
+      </span>
+      <span className="ts-knob" aria-hidden="true">
+        <span className="ms fill">{t === 'dark' ? 'dark_mode' : 'light_mode'}</span>
+      </span>
     </button>
   );
 }

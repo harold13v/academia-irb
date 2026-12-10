@@ -1,0 +1,466 @@
+/* ═══════════════ REPRODUCTOR v4 · distribución tipo Platzi ═══════════════
+ * Escritorio: columna izquierda con el video arriba (16:9, de borde a borde, sin halo ni marcos), debajo el
+ * encabezado de la clase (curso · clase N de M · título · Anterior / Completada / Siguiente) y las pestañas
+ * Comentarios · Recursos. Columna derecha fija: "Contenido del curso" con progreso y temario (la clase actual
+ * resaltada). La página hace scroll; el temario y el video no se pelean por la altura.
+ * Móvil: el video queda pegado arriba al hacer scroll; debajo título, acciones y pestañas (Clases incluida).
+ * El video es siempre una sala oscura, en día y en noche. Se carga al final: manda sobre globals/v3/rayo/day.
+ */
+
+/* ───────── distribución ───────── */
+.player-page {
+  display: grid;
+  grid-template-areas: 'info' 'main' 'head' 'tabs';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  padding: 0;
+  row-gap: 0;
+}
+@media (min-width: 1024px) {
+  .player-page {
+    grid-template-areas: 'info info' 'main side' 'head side' 'tabs side';
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 28px;
+    padding: 0 28px 40px;
+    height: auto;
+    overflow: visible;
+  }
+}
+.pp-info {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 60px;
+  padding: 0 8px;
+  /* fondo sólido: el desenfoque sobre el grano de papel y el rayo dejaba una franja con ruido */
+  background: var(--page-bg);
+  box-shadow: inset 0 -1px 0 var(--irb-rule);
+}
+@media (min-width: 1024px) {
+  .pp-info {
+    margin: 0 -28px 20px;
+    padding: 0 20px;
+  }
+}
+
+/* ───────── video ───────── */
+.pp-main {
+  grid-area: main;
+  display: block;
+  container-type: normal;
+  min-height: 0;
+  position: relative;
+}
+@media (max-width: 1023px) {
+  .pp-main {
+    position: sticky;
+    top: 60px;
+    z-index: 15;
+    background: #000;
+  }
+}
+.glow-back {
+  display: none;
+}
+.vcard,
+:root[data-theme='irb-light'] .vcard {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .vcard,
+  :root[data-theme='irb-light'] .vcard {
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 60px -24px rgb(20 15 69 / 0.55);
+  }
+}
+.vcard:fullscreen {
+  border-radius: 0;
+}
+.vcard .poster img {
+  object-fit: cover;
+}
+
+/* pantalla de inicio: póster + play grande centrado + etiqueta (como Platzi) */
+.vcard .start-scrim {
+  background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.55));
+  height: 100%;
+}
+.vstart {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+.vstart > * {
+  pointer-events: auto;
+}
+.vcard .big-play,
+.vcard:has(.start-meta) .big-play {
+  position: relative;
+  left: auto;
+  top: auto;
+  translate: none;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #17134a;
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.18), 0 18px 40px -10px rgb(0 0 0 / 0.7);
+  transition: transform 0.2s var(--ease-expo), box-shadow 0.25s var(--ease-expo);
+}
+.vcard .big-play .ms {
+  font-size: 44px;
+  margin-left: 4px;
+}
+.vcard .big-play:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 14px rgb(255 255 255 / 0.22), 0 22px 46px -10px rgb(0 0 0 / 0.75);
+}
+.vstart-label {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(10 8 40 / 0.72);
+  color: #f6f3ec;
+  font: 600 14px/1 var(--font-text);
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(8px);
+}
+@media (max-width: 640px) {
+  .vcard .big-play {
+    width: 64px;
+    height: 64px;
+  }
+  .vcard .big-play .ms {
+    font-size: 34px;
+  }
+  .vstart-label {
+    font-size: 12.5px;
+    padding: 6px 12px;
+  }
+}
+
+/* controles: degradado fuerte abajo, una sola fila, iconos blancos sin cápsulas */
+.vov .scrim-bottom {
+  height: 46%;
+  bottom: 0;
+  top: auto;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.86) 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+}
+.vov .scrim-top {
+  height: 30%;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent);
+}
+.vov-bottom {
+  padding: 0 14px 10px;
+  z-index: 2;
+}
+@media (min-width: 1024px) {
+  .vov-bottom {
+    padding: 0 20px 14px;
+  }
+}
+.vcard .tl {
+  height: 18px;
+}
+.vcard .tl-seg {
+  height: 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.28);
+}
+.vcard .tl:hover .tl-seg,
+.vcard .tl[data-drag='true'] .tl-seg {
+  height: 6px;
+}
+.vcard .tl-seg > i {
+  background: rgb(255 255 255 / 0.38);
+}
+.vcard .tl-seg > span {
+  background: linear-gradient(90deg, #d6b27a, #f1dcb4);
+}
+.vcard .tl-thumb {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgb(214 178 122 / 0.45);
+}
+.vcard .vrow {
+  gap: 2px;
+  margin-top: 4px;
+}
+.vcard .pill,
+.vcard .pill.pnav,
+.vcard .vol.pill {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 2px;
+  backdrop-filter: none;
+}
+.vcard .pbtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+.vcard .pbtn .ms {
+  font-size: 26px;
+}
+.vcard .pbtn:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.vcard .pbtn.play {
+  background: transparent;
+  color: #ffffff;
+  width: 46px;
+  height: 46px;
+}
+.vcard .pbtn.play .ms {
+  font-size: 34px;
+}
+.vcard .pbtn.play:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.vcard .pbtn[aria-pressed='true'] {
+  color: #f1dcb4;
+}
+.vcard .vtime {
+  color: rgb(255 255 255 / 0.78);
+  font: 500 14px/20px var(--font-text);
+  padding: 0 10px;
+}
+.vcard .vtime b {
+  color: #ffffff;
+}
+.vcard .vol input {
+  accent-color: #f1dcb4;
+}
+@media (max-width: 640px) {
+  .vcard .pbtn {
+    width: 38px;
+    height: 38px;
+  }
+  .vcard .pbtn .ms {
+    font-size: 23px;
+  }
+  .vcard .vtime {
+    font-size: 12.5px;
+    padding: 0 6px;
+  }
+}
+
+/* ───────── encabezado de la clase ───────── */
+.pp-head {
+  grid-area: head;
+  position: relative;
+}
+.lh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 16px 16px;
+}
+@media (min-width: 1024px) {
+  .lh {
+    padding: 26px 2px 22px;
+    border-bottom: 1px solid var(--irb-rule);
+  }
+}
+.lh-copy {
+  min-width: 0;
+  flex: 1 1 420px;
+}
+.lh-over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  font: 600 12.5px/18px var(--font-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sin-on-surface-variant);
+}
+.lh-course {
+  color: var(--irb-gold);
+  max-width: 100%;
+}
+.lh-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sin-success);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.lh-title {
+  margin: 0;
+  font: 500 clamp(28px, 3vw, 42px) / 1.08 var(--font-serif);
+  letter-spacing: -0.015em;
+  color: var(--sin-on-surface);
+}
+.lh-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .lh-actions {
+    width: 100%;
+  }
+  .lh-actions .lh-done-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* ───────── pestañas bajo el video ───────── */
+.pp-tabs {
+  grid-area: tabs;
+  min-height: 0;
+  position: relative;
+}
+.pp-tabs .rpanel,
+:root[data-theme='irb-light'] .pp-tabs .rpanel {
+  position: relative;
+  height: auto;
+  min-height: 420px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.pp-tabs .rtabs {
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--irb-rule);
+}
+@media (min-width: 1024px) {
+  .pp-tabs .rtabs {
+    padding: 0;
+    margin-top: 6px;
+  }
+}
+.pp-tabs .rtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 14px;
+  font: 600 15px/1 var(--font-text);
+}
+.pp-tabs .rscroll {
+  overflow: visible;
+  max-height: none;
+  padding: 18px 12px 24px;
+}
+@media (min-width: 1024px) {
+  .pp-tabs .rscroll {
+    padding: 22px 0 24px;
+  }
+}
+
+/* el encabezado de comentarios era pegajoso dentro del panel con scroll propio; aquí hace scroll la página */
+.pp-tabs .cmt-head {
+  position: static;
+  background: transparent;
+  margin: 0 0 4px;
+  padding: 0 0 12px;
+}
+
+/* ───────── columna derecha: contenido del curso ───────── */
+.pp-side {
+  grid-area: side;
+  position: relative;
+  min-width: 0;
+}
+.side-card {
+  position: sticky;
+  top: 80px;
+  height: calc(100dvh - 104px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--sin-surface-container-lowest);
+  box-shadow: var(--irb-hairline), var(--irb-elev-1);
+}
+:root[data-theme='irb-light'] .side-card {
+  background: #ffffff;
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 14px;
+}
+.side-cover {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--irb-rule);
+}
+.side-cover img {
+  object-fit: cover;
+}
+.side-title {
+  font: 500 19px/1.2 var(--font-serif);
+  color: var(--sin-on-surface);
+}
+.side-progress {
+  padding: 0 18px 14px;
+  border-bottom: 1px solid var(--irb-rule);
+}
+.side-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px 12px;
+  overscroll-behavior: contain;
+}
+.side-card .ai-dock {
+  margin: 8px 12px 12px;
+}
+
+/* temario: la clase actual se lee de un vistazo (barra índigo/oro a la izquierda) */
+.cls-row[aria-current='true'],
+:root[data-theme='irb-light'] .cls-row[aria-current='true'] {
+  background: color-mix(in srgb, #7a6cf0 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--irb-gold);
+}
+.cls-row .now {
+  color: var(--irb-gold);
+  font-weight: 700;
+}
+:root[data-theme='irb-light'] .cls-row .now {
+  color: #4b3bd1;
+}
+:root[data-theme='irb-light'] .cls-row[aria-current='true'] {
+  background: #efecff;
+  box-shadow: inset 3px 0 0 #4b3bd1;
+}
+
+/* panel de pregunta a IRB dentro de la columna derecha */
+.side-card .ai-panel {
+  border-radius: 14px;
+}

@@ -9,6 +9,7 @@ import './rayo.css';
 import './day.css';
 import './features.css';
 import './color.css';
+import './player.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_URL ?? 'https://staging-academia.irbximena.com'),

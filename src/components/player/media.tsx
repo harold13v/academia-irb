@@ -6,8 +6,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BLUR } from '@/lib/blur';
 import { fmt } from '@/lib/fmt';
 import { track } from '@/server/actions';
-import { Corners } from '../rayo/corners';
-import { Title } from '../rayo/title';
 import { Icon, Tag, btn } from '../sin/ui';
 import { lsPut, useLessonCtx, type LessonData } from '../lesson/context';
 import { EndScreen } from './endscreen';
@@ -514,19 +512,14 @@ export function VideoCard({ soundOn, onRequestNext }: { soundOn: boolean; onRequ
       ) : !begun ? (
         <>
           <div className="scrim-bottom start-scrim" />
-          <Corners />
-          <button type="button" className="big-play" aria-label={label} onClick={() => void start(resume ? time : 0)}>
-            <Icon name="play_arrow" fill />
-          </button>
-          <div className="start-meta">
-            <span className="sm-over tnum">
-              <Icon name={lesson.kind === 'practice' ? 'self_improvement' : 'play_circle'} size={16} />
-              {lesson.kind === 'practice' ? 'Práctica guiada' : `Clase ${lesson.index + 1} de ${lesson.total}`} · {fmt(lesson.durationS)}
-            </span>
-            <Title as="b" className="sm-title" text={lesson.title} auto />
-            <button type="button" className={btn('primary', 'lg', 'sm-cta')} onClick={() => void start(resume ? time : 0)}>
-              <Icon name="play_arrow" fill /> {label}
+          <div className="vstart">
+            <button type="button" className="big-play" aria-label={label} onClick={() => void start(resume ? time : 0)}>
+              <Icon name="play_arrow" fill />
             </button>
+            <span className="vstart-label tnum">
+              {label}
+              {!resume && ` · ${fmt(lesson.durationS)}`}
+            </span>
           </div>
         </>
       ) : (
