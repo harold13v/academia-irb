@@ -241,7 +241,7 @@ export function MobileNav() {
   const items = [
     { href: '/', label: 'Inicio', icon: 'home' },
     { href: '/cursos', label: 'Cursos', icon: 'school' },
-    { href: shell.data.next?.href ?? '/practicas/fuegos', label: 'Práctica', icon: 'self_improvement' },
+    { href: shell.data.next?.href ?? '/cursos', label: 'Práctica', icon: 'self_improvement' },
     { href: '/camino', label: 'Camino', icon: 'route' },
     { href: shell.data.user ? '/perfil' : '/entrar', label: 'Perfil', icon: 'person' },
   ];

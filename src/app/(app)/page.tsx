@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ContinueCarousel, MoreGoals } from '@/components/sin/carousel';
 import { Enter } from '@/components/sin/motion';
 import { Corners } from '@/components/rayo/corners';
@@ -91,25 +92,8 @@ function GoalCard({ c, modules, active }: { c: MyCourse; modules: number; active
 
 export default async function Home() {
   const user = await currentUser();
+  if (!user) redirect('/entrar');
   const fuegos = await getOutline('fuegos');
-  if (!user)
-    return (
-      <div className="page-pad">
-        <Eyebrow>Academia IRB®</Eyebrow>
-        <Title className="t-display" text="Tu práctica" em="con IRB®." style={{ marginTop: 14 }} />
-        <p className="t-body-l c-variant" style={{ marginTop: 8, marginBottom: 24 }}>
-          Entra para ver tus cursos y retomar donde quedaste.
-        </p>
-        {fuegos && (
-          <Hero over="Práctica gratuita" title={fuegos.title} sub={fuegos.subtitle} href="/practicas/fuegos" cta="Empezar práctica" cover={fuegos.cover} meta={minutes(fuegos.totalS)} />
-        )}
-        <div className="row-c" style={{ marginTop: 24 }}>
-          <Link className={btn('outlined', 'lg')} href="/entrar">
-            Entrar a mi cuenta
-          </Link>
-        </div>
-      </div>
-    );
 
   const [courses, cont, mods, circle, game, live] = await Promise.all([
     getMyCourses(user.id),
@@ -227,24 +211,6 @@ export default async function Home() {
 
       {cont.length > 0 && <ContinueCarousel items={cont} />}
 
-      {fuegos && (
-        <section aria-labelledby="free" className="reveal">
-          <div className="section-h">
-            <Title as="h2" id="free" className="t-modal" text="Práctica" em="gratuita" />
-          </div>
-          <Link href="/practicas/fuegos" className="card interactive goal-card">
-            <span className="cover-16x9"><CoverArt title={fuegos.title} small />{fuegos.cover && <Image src={fuegos.cover} alt="" fill sizes="(min-width: 768px) 176px, 96px" placeholder="blur" blurDataURL={BLUR} />}</span>
-            <span className="stack" style={{ gap: 6 }}>
-              <Tag tone="tertiary" icon="self_improvement">
-                Práctica guiada
-              </Tag>
-              <b className="t-card">{fuegos.title}</b>
-              <span className="t-label-m c-variant">{fuegos.subtitle}</span>
-            </span>
-            <span className={btn('tertiary', 'md', 'goal-cta')}>Practicar</span>
-          </Link>
-        </section>
-      )}
     </Enter>
   );
 }

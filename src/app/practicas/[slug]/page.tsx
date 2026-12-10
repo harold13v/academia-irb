@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { LessonProvider } from '@/components/lesson/context';
 import { PlayerPage } from '@/components/player/page';
 import { ShellProvider } from '@/components/sin/shell';
 import { getOutline } from '@/server/data';
 import { buildLessonView } from '@/server/lesson-view';
+import { currentUser } from '@/server/session';
 import { getShellData } from '@/server/shell';
 
 type P = Promise<{ slug: string }>;
@@ -19,9 +20,10 @@ export async function generateMetadata({ params }: { params: P }): Promise<Metad
   };
 }
 
-/** Práctica gratuita, pública y sin login (Fuegos). Misma ruta y mismo enlace al embudo FAM 2027; solo cambia la piel. */
+/** Práctica guiada (Fuegos). Solo con cuenta. */
 export default async function PracticePage({ params }: { params: P }) {
   const { slug } = await params;
+  if (!(await currentUser())) redirect(`/entrar?next=/practicas/${slug}`);
   const o = await getOutline(slug);
   if (!o || o.kind !== 'practice') notFound();
   const [v, shell] = await Promise.all([buildLessonView(slug, null, `/practicas`), getShellData()]);

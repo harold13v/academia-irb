@@ -35,7 +35,7 @@ export default async function Courses() {
               </div>
               <div className="cat-body">
                 <div className="row-c" style={{ gap: 6, flexWrap: 'wrap' }}>
-                  {c.kind === 'practice' ? <Tag tone="tertiary">Práctica gratuita</Tag> : <Tag tone={c.modules >= 3 ? 'secondary' : undefined}>{c.modules >= 3 ? 'Programa' : 'Curso'}</Tag>}
+                  {c.kind === 'practice' ? <Tag tone="tertiary">Práctica</Tag> : <Tag tone={c.modules >= 3 ? 'secondary' : undefined}>{c.modules >= 3 ? 'Programa' : 'Curso'}</Tag>}
                   {c.kind !== 'practice' && !c.enrolled && <Tag icon="lock">No está en tu cuenta</Tag>}
                   {c.enrolled && c.done >= c.total && <Tag tone="success">Completado</Tag>}
                 </div>

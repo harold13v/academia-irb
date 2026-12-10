@@ -54,7 +54,7 @@ export const courses = pgTable('courses', {
   description: text('description').notNull().default(''),
   cover: text('cover'),
   wpCourseId: integer('wp_course_id').unique(),
-  /** course | practice (práctica gratuita pública, sin login) */
+  /** course | practice (práctica guiada) */
   kind: text('kind').notNull().default('course'),
   status: text('status').notNull().default('published'),
   position: integer('position').notNull().default(0),

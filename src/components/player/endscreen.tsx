@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { m } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { bowl, haptic } from '@/lib/feedback';
@@ -7,7 +8,7 @@ import { track } from '@/server/actions';
 import type { Delta } from '../live';
 import { Icon, Lotus, btn } from '../sin/ui';
 import { useLessonCtx } from '../lesson/context';
-import { EVENT, LessonLink, trackReg, useLessonNav, useRegHref } from './nav';
+import { LessonLink, useLessonNav } from './nav';
 
 const COUNT = 8;
 const BIG_DAYS = new Set([3, 7, 21]);
@@ -44,7 +45,6 @@ export function EndScreen({ soundOn, onReplay, onAdvance }: { soundOn: boolean; 
   const auto = !!lesson.next && lesson.autoplayNext && lesson.kind === 'course';
   const [left, setLeft] = useState(auto ? COUNT : -1);
   const go = useLessonNav();
-  const regHref = useRegHref();
   const started = useRef(false);
 
   useEffect(() => {
@@ -101,19 +101,14 @@ export function EndScreen({ soundOn, onReplay, onAdvance }: { soundOn: boolean; 
         </p>
 
         {lesson.kind === 'practice' ? (
-          <>
-            <p className="t-body-m" style={{ marginTop: 12 }}>
-              Lo que empezaste hoy sigue en vivo: «{EVENT.title}» · martes 1 de diciembre · 7:00 p. m. hora Colombia.
-            </p>
-            <div className="end-actions">
-              <a className={btn('primary', 'lg')} href={regHref} onClick={trackReg}>
-                Reservar mi lugar
-              </a>
-              <button type="button" className={btn('glass', 'lg')} onClick={close}>
-                Volver a la práctica
-              </button>
-            </div>
-          </>
+          <div className="end-actions">
+            <button type="button" className={btn('glass', 'lg')} onClick={() => (close(), onReplay())}>
+              <Icon name="replay_10" /> Repetir
+            </button>
+            <Link href="/cursos" className={btn('primary', 'lg')} onClick={close}>
+              Ver mis cursos <Icon name="arrow_forward" />
+            </Link>
+          </div>
         ) : lesson.next ? (
           <>
             {left >= 0 ? (

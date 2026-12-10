@@ -28,7 +28,7 @@ const searchIndex = () =>
       select c.slug cslug, c.title ctitle, c.cover, c.kind, l.slug, l.title, l.duration_s
       from lessons l join courses c on c.id = l.course_id where c.status = 'published' order by c.position, l.position`;
     return [
-      ...cs.map((c) => ({ group: c.kind === 'practice' ? ('Práctica' as const) : ('Curso' as const), title: c.title, sub: c.kind === 'practice' ? 'Práctica guiada gratuita' : `${c.n} clases`, href: c.kind === 'practice' ? `/practicas/${c.slug}` : `/cursos/${c.slug}`, cover: c.cover })),
+      ...cs.map((c) => ({ group: c.kind === 'practice' ? ('Práctica' as const) : ('Curso' as const), title: c.title, sub: c.kind === 'practice' ? 'Práctica guiada' : `${c.n} clases`, href: c.kind === 'practice' ? `/practicas/${c.slug}` : `/cursos/${c.slug}`, cover: c.cover })),
       ...ls.filter((l) => l.kind !== 'practice').map((l) => ({ group: 'Clase' as const, title: l.title, sub: `${l.ctitle} · ${Math.max(1, Math.round(l.duration_s / 60))} min`, href: `/cursos/${l.cslug}/${l.slug}`, cover: l.cover })),
     ];
   });
@@ -36,7 +36,7 @@ const searchIndex = () =>
 export async function getShellData(): Promise<ShellData> {
   const user = await currentUser();
   const index = await searchIndex();
-  if (!user) return { user: null, game: null, live: null, streak: null, unread: 0, index, next: { href: '/practicas/fuegos', title: 'Fuegos' } };
+  if (!user) return { user: null, game: null, live: null, streak: null, unread: 0, index, next: null };
   const [game, live, streak, [u], circle, [nx]] = await Promise.all([
     getGameMini(`u:${user.id}`, user.dailyGoalMin, user.timezone),
     liveNow(),
@@ -54,6 +54,6 @@ export async function getShellData(): Promise<ShellData> {
     streak,
     unread: u?.n ?? 0,
     index: circle[0] ? [...index, { group: 'Círculo', title: circle[0].name, sub: 'Tu círculo de práctica', href: '/circulos', cover: null }] : index,
-    next: nx ? { href: `/cursos/${nx.cslug}/${nx.slug}`, title: nx.title } : { href: '/practicas/fuegos', title: 'Fuegos' },
+    next: nx ? { href: `/cursos/${nx.cslug}/${nx.slug}`, title: nx.title } : null,
   };
 }

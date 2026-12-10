@@ -66,21 +66,6 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           </h1>
           <p className="auth-sub">Usa el correo y la contraseña de tu cuenta de la Academia.</p>
           <LoginForm next={safeNext} />
-          <div className="auth-or">
-            <span>o</span>
-          </div>
-          <Link href="/practicas/fuegos" className="auth-free">
-            <span className="auth-free-ico" aria-hidden="true">
-              <span className="ms fill">self_improvement</span>
-            </span>
-            <span className="auth-free-txt">
-              <b>Prueba la práctica gratuita</b>
-              <span>Fuegos · 27 minutos, sin cuenta</span>
-            </span>
-            <span className="ms" aria-hidden="true">
-              arrow_forward
-            </span>
-          </Link>
         </div>
 
         <footer className="auth-foot">

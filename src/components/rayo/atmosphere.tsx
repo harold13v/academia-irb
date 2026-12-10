@@ -17,7 +17,7 @@ import { createRay, type RayState } from './ray';
 type Mode = 'hero' | 'calm' | 'still';
 const modeOf = (path: string): Mode => {
   if (path === '/entrar') return 'hero';
-  if (/^\/cursos\/[^/]+\/[^/]+/.test(path) || path.startsWith('/practicas/') || path.startsWith('/fuegos')) return 'still';
+  if (/^\/cursos\/[^/]+\/[^/]+/.test(path) || path.startsWith('/practicas/')) return 'still';
   return 'calm';
 };
 // objetivo de cada modo: intensidad del haz, oscurecimiento (para leer encima) y "amor" de base

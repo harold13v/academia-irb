@@ -16,11 +16,11 @@ import { StreakPill } from '../sin/streak';
 import { ThemeToggle } from '../theme-toggle';
 import { ClassRow } from '../sin/syllabus';
 import { useUnread } from '../sin/notifications';
-import { CoverArt, Icon, Isotype, Progress, btn } from '../sin/ui';
+import { CoverArt, Icon, Progress, btn } from '../sin/ui';
 import { AskDock, AskPanel } from './ask';
 import { Comments } from './comments';
 import { VideoCard } from './media';
-import { daysLeft, EVENT, ics, LessonLink, trackReg, useLessonNav, useRegHref } from './nav';
+import { LessonLink, useLessonNav } from './nav';
 import { Resources } from './resources';
 import type { OutlineView, PlayerUser, Prog } from './types';
 
@@ -79,7 +79,6 @@ function CourseProgressHead({ outline, progress }: { outline: OutlineView; progr
 
 function LessonHead({ outline }: { outline: OutlineView }) {
   const { lesson, done, setDone } = useLessonCtx();
-  const regHref = useRegHref();
   return (
     <section className="lh" aria-label="Clase">
       <div className="lh-copy">
@@ -98,12 +97,7 @@ function LessonHead({ outline }: { outline: OutlineView }) {
         <h1 className="lh-title">{lesson.title}</h1>
       </div>
       <div className="lh-actions">
-        {lesson.kind === 'practice' ? (
-          <a className={btn('primary', 'md', 'cta-glow')} href={regHref} onClick={trackReg}>
-            Reservar mi lugar <Icon name="arrow_forward" />
-          </a>
-        ) : (
-          <>
+        <>
             {lesson.prev && (
               <LessonLink href={`${lesson.basePath}/${lesson.prev.slug}`} className={btn('tertiary', 'md', 'lh-nav')} aria-label={`Anterior: ${lesson.prev.title}`}>
                 <Icon name="arrow_back" /> <span className="hide-sm">Anterior</span>
@@ -119,8 +113,7 @@ function LessonHead({ outline }: { outline: OutlineView }) {
                 <span className="hide-sm">Siguiente</span> <Icon name="arrow_forward" />
               </LessonLink>
             )}
-          </>
-        )}
+        </>
       </div>
     </section>
   );
@@ -139,60 +132,9 @@ function useDesktop() {
   return d;
 }
 
-/* ───────────── Fuegos: siguiente paso hacia FAM 2027 (enlace intacto) ───────────── */
-
-function FamCard() {
-  const regHref = useRegHref();
-  const [left, setLeft] = useState('');
-  useEffect(() => setLeft(daysLeft()), []);
-  return (
-    <div className="fam-cta">
-      <p className="fam-over">
-        <span className="live-dot" aria-hidden="true" /> Siguiente paso · En vivo
-      </p>
-      <h3 className="t-card" style={{ marginTop: 4 }}>
-        {EVENT.title}
-      </h3>
-      <p className="t-body-m c-variant" style={{ marginTop: 4 }}>
-        Martes 1 de diciembre de 2026 · 7:00 p. m. hora Colombia · En vivo por Zoom
-      </p>
-      {left && (
-        <p className="t-label-l c-primary tnum" style={{ marginTop: 8 }}>
-          {left}
-        </p>
-      )}
-      <a className={btn('primary', 'lg', 'wide')} href={regHref} onClick={trackReg} style={{ marginTop: 12 }}>
-        Reservar mi lugar
-      </a>
-      <button className={btn('plain', 'md', 'wide')} type="button" onClick={ics} style={{ marginTop: 4 }}>
-        <Icon name="calendar_month" /> Agregar a mi calendario
-      </button>
-    </div>
-  );
-}
-
-function MobileFamBar() {
-  const { playing } = useLessonCtx();
-  const regHref = useRegHref();
-  const [left, setLeft] = useState('');
-  useEffect(() => setLeft(daysLeft()), []);
-  return (
-    <div className="mcta" data-off={playing}>
-      <span className="stack" style={{ flex: 1, minWidth: 0 }}>
-        <b className="t-label-l">Mar 1 dic · En vivo</b>
-        <span className="t-label-s c-variant">{left}</span>
-      </span>
-      <a className={btn('primary', 'md', 'cta-glow')} href={regHref} onClick={trackReg}>
-        Reservar mi lugar
-      </a>
-    </div>
-  );
-}
-
 /* ───────────── página del reproductor ───────────── */
 
-/** kiosk: enlace público de Fuegos. Sin navegación hacia el resto de la plataforma (sin menú, buscador, volver, comentarios ni login). */
-export function PlayerPage({ outline, progress, user, kiosk = false }: { outline: OutlineView; progress: Prog; user: PlayerUser; kiosk?: boolean }) {
+export function PlayerPage({ outline, progress, user }: { outline: OutlineView; progress: Prog; user: PlayerUser }) {
   const { lesson } = useLessonCtx();
   const shell = useShell();
   const router = useRouter();
@@ -201,8 +143,8 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
   const [tab, setTab] = useState(lesson.kind === 'practice' ? 'recursos' : 'clases');
   // en escritorio el temario vive en la columna derecha: la pestaña por defecto bajo el video es Comentarios
   useEffect(() => {
-    if (desktop && tab === 'clases') setTab(kiosk ? 'recursos' : 'comentarios');
-  }, [desktop, tab, kiosk]);
+    if (desktop && tab === 'clases') setTab('comentarios');
+  }, [desktop, tab]);
   const [ask, setAsk] = useState(false);
   const [remind, setRemind] = useState(false);
   const presence = useLive((s) => s.presence);
@@ -236,15 +178,9 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
   return (
     <div className="player-page">
       <header className="pp-info">
-        {kiosk ? (
-          <span style={{ padding: '0 8px', display: 'grid' }}>
-            <Isotype size={28} />
-          </span>
-        ) : (
-          <Link href={back} className="icon-btn" aria-label={lesson.kind === 'practice' ? 'Ir al inicio' : `Volver a ${outline.title}`}>
-            <Icon name="arrow_back" />
-          </Link>
-        )}
+        <Link href={back} className="icon-btn" aria-label={lesson.kind === 'practice' ? 'Ir al inicio' : `Volver a ${outline.title}`}>
+          <Icon name="arrow_back" />
+        </Link>
         <span className="stack" style={{ minWidth: 0, flex: 1 }}>
           <span className="t-label-l clamp1">{lesson.kind === 'practice' ? 'Práctica guiada' : outline.title}</span>
           {presence !== null && presence > 1 && (
@@ -269,7 +205,7 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
             <UserMenu name={shell.data.user.name} />
           </>
         )}
-        {!kiosk && !shell?.data.user && (
+        {!shell?.data.user && (
           <Link href={`/entrar?next=${encodeURIComponent(`${lesson.basePath}/${lesson.slug}`)}`} className={btn('tertiary', 'sm')}>
             Entrar
           </Link>
@@ -295,12 +231,10 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
                   {tab === 'clases' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
                 </Tabs.Trigger>
               )}
-              {!kiosk && (
-                <Tabs.Trigger value="comentarios" className="rtab">
-                  <Icon name="forum" size={18} /> Comentarios
-                  {tab === 'comentarios' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
-                </Tabs.Trigger>
-              )}
+              <Tabs.Trigger value="comentarios" className="rtab">
+                <Icon name="forum" size={18} /> Comentarios
+                {tab === 'comentarios' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
+              </Tabs.Trigger>
               <Tabs.Trigger value="recursos" className="rtab">
                 <Icon name="folder_open" size={18} /> Recursos
                 {tab === 'recursos' && <m.span layoutId="rtab-ind" className="rtab-ind" transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} />}
@@ -312,17 +246,13 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
                   <CourseProgressHead outline={outline} progress={progress} />
                 </div>
                 <ClassList outline={outline} progress={progress} />
-                {lesson.kind === 'practice' && <FamCard />}
               </Tabs.Content>
             )}
-            {!kiosk && (
-              <Tabs.Content value="comentarios" className="rscroll">
-                <Comments lessonId={lesson.id} me={user?.name ?? null} locked={lesson.locked} />
-              </Tabs.Content>
-            )}
+            <Tabs.Content value="comentarios" className="rscroll">
+              <Comments lessonId={lesson.id} me={user?.name ?? null} locked={lesson.locked} />
+            </Tabs.Content>
             <Tabs.Content value="recursos" className="rscroll">
               <Resources outline={outline} />
-              {lesson.kind === 'practice' && <FamCard />}
             </Tabs.Content>
           </Tabs.Root>
           {!lesson.locked && !desktop && <AskDock onOpen={() => setAsk(true)} />}
@@ -348,14 +278,12 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
             </div>
             <div className="rscroll side-list">
               <ClassList outline={outline} progress={progress} />
-              {lesson.kind === 'practice' && <FamCard />}
             </div>
             {!lesson.locked && <AskDock onOpen={() => setAsk(true)} />}
           </div>
         </aside>
       )}
 
-      {lesson.kind === 'practice' && <MobileFamBar />}
       {user && <ReminderSheet open={remind} onOpenChange={setRemind} />}
     </div>
   );
