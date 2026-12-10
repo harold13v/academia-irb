@@ -87,9 +87,17 @@ export function createRay(canvas: HTMLCanvasElement, coarse: boolean) {
   const U = Object.fromEntries(['uRes', 'uTime', 'uLove', 'uBeam', 'uFlash', 'uDim', 'uDay', 'uMouse', 'uPal'].map((k) => [k, gl.getUniformLocation(pr, k)]));
   gl.uniform3fv(U.uPal!, new Float32Array(PAL.flat()));
 
+  // sin GPU (SwiftShader, llvmpipe…) el shader corre en la CPU y traba la página: arranca en la resolución mínima y quieto
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+  const software = /swiftshader|llvmpipe|software|softpipe|basic render/i.test(renderer);
+  const weak = software || (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+
   // el fondo es difuso: se dibuja a una fracción de la resolución y el navegador lo escala
   const LEVELS = [0.5, 0.4, 0.32, 0.25];
-  let lvl = coarse || innerWidth * innerHeight > 2.6e6 ? 1 : 0;
+  let lvl = software ? LEVELS.length - 1 : weak ? 2 : coarse || innerWidth * innerHeight > 2.6e6 ? 1 : 0;
+  // quieto = se dibuja solo cuando algo cambia (tema, modo, destello); el haz se ve igual pero no se anima
+  let slow = software;
   let scale = LEVELS[lvl]!;
   const resize = () => {
     canvas.width = Math.max(2, Math.round(innerWidth * scale));
@@ -102,18 +110,23 @@ export function createRay(canvas: HTMLCanvasElement, coarse: boolean) {
     last = 0;
   return {
     resize,
-    draw(now: number, t: number, s: RayState) {
-      if (last) {
+    /** fps = ritmo objetivo del loop (60 o 30): los umbrales de "lento" se miden contra ese ritmo */
+    draw(now: number, t: number, s: RayState, fps = 60) {
+      // un hueco largo es el loop que se detuvo y volvió a arrancar (modo quieto, pestaña oculta), no un cuadro lento
+      if (last && now - last < 250) {
         acc += now - last;
         frames++;
       }
       last = now;
-      // cada 45 cuadros: si va lento (>19 ms por cuadro), baja un nivel de resolución; nunca apaga el efecto
+      // cada 45 cuadros: si va lento (>15 % sobre el ritmo objetivo; 19 ms a 60 fps), baja un nivel de resolución;
+      // si ya está en el mínimo y sigue lento (>80 %; 30 ms a 60 fps), deja el haz quieto: no lo apaga, deja de animarlo
       if (frames === 45) {
-        if (acc / frames > 19 && lvl < LEVELS.length - 1) {
+        const avg = acc / frames,
+          budget = 1000 / fps;
+        if (avg > budget * 1.15 && lvl < LEVELS.length - 1) {
           scale = LEVELS[++lvl]!;
           resize();
-        }
+        } else if (avg > budget * 1.8) slow = true;
         acc = 0;
         frames = 0;
       }
@@ -129,6 +142,12 @@ export function createRay(canvas: HTMLCanvasElement, coarse: boolean) {
     },
     resetClock() {
       last = 0;
+      acc = 0;
+      frames = 0;
+    },
+    /** true si conviene no animar (sin GPU o demasiado lento incluso en la resolución mínima) */
+    get slow() {
+      return slow;
     },
     lose() {
       gl.getExtension('WEBGL_lose_context')?.loseContext();

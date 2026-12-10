@@ -63,7 +63,13 @@ export function Atmosphere() {
       raf = 0,
       still = 0;
     const t0 = performance.now();
-    const animated = () => !reduce && !saveData && mode !== 'still';
+    // sin GPU o en equipos que no dan abasto, el haz queda quieto (ray.slow) en vez de trabar la página
+    const animated = () => !reduce && !saveData && mode !== 'still' && !ray?.slow;
+    // el fondo es difuso: fuera de /entrar basta con 30 cuadros por segundo (el cursor sigue a 60)
+    const fpsOf = () => (mode === 'hero' ? 60 : 30);
+    let lastDraw = 0,
+      booted = false,
+      cancelBoot = () => {};
 
     /* ---------- loop único: rayo + cursor ---------- */
     let cx = innerWidth / 2,
@@ -88,7 +94,11 @@ export function Atmosphere() {
         const e = (now - flashT) / 700;
         s.flash = e >= 1 ? ((flashT = 0), 0) : Math.sin(e * Math.PI) * 0.09;
       }
-      if (ray) ray.draw(now, animated() ? (now - t0) / 1000 : 8, s);
+      // a 30 fps se salta un cuadro de cada dos (con 4 ms de margen por el jitter de requestAnimationFrame)
+      if (ray && (!animated() || now - lastDraw >= 1000 / fpsOf() - 4)) {
+        ray.draw(now, animated() ? (now - t0) / 1000 : 8, s, fpsOf());
+        lastDraw = now;
+      }
       if (cursorOn && ring.current) {
         px += (cx - px) * 0.18;
         py += (cy - py) * 0.18;
@@ -102,6 +112,7 @@ export function Atmosphere() {
       if (still < 3) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
+      if (!booted) return;
       still = 0;
       if (!raf) raf = requestAnimationFrame(frame);
     };
@@ -206,8 +217,25 @@ export function Atmosphere() {
     document.addEventListener('visibilitychange', onVis);
     document.addEventListener('click', onClick, true);
     onScroll();
-    kick();
+    // primer cuadro ya (el lienzo no queda vacío) y la animación arranca cuando el navegador termina de cargar e hidratar
+    if (ray) {
+      ray.draw(performance.now(), animated() ? 0 : 8, s, fpsOf());
+      ray.resetClock();
+    }
+    const boot = () => {
+      booted = true;
+      kick();
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (ric) {
+      const h = ric(boot, { timeout: 1500 });
+      cancelBoot = () => (window as Window & { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback?.(h);
+    } else {
+      const h = window.setTimeout(boot, 600);
+      cancelBoot = () => clearTimeout(h);
+    }
     return () => {
+      cancelBoot();
       cancelAnimationFrame(raf);
       removeEventListener('irb:theme', kick);
       removeEventListener('pointermove', onMove);
