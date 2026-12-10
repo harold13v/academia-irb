@@ -5,7 +5,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Icon, Lotus } from './sin/ui';
 
-type Item = { kind: 'level'; level: number; name: string; unlock: string | null } | { kind: 'achievement'; title: string };
+type Item = { kind: 'level'; level: number; name: string; unlock: string | null } | { kind: 'achievement'; title: string } | { kind: 'day'; xp: number };
 
 /** Sheet de cristal que sube desde abajo, se cierra solo a los 5 s y deja el logro en el perfil. */
 export function RewardSheet({ item, onDone }: { item: Item; onDone: () => void }) {
@@ -29,19 +29,23 @@ export function RewardSheet({ item, onDone }: { item: Item; onDone: () => void }
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div className="sheet-grip" />
-                {item.kind === 'level' ? <Lotus tone="secondary" size={56} /> : <Icon name="workspace_premium" fill size={48} className="c-primary" />}
-                <p className="t-overline c-variant" style={{ marginTop: 8 }}>
-                  {item.kind === 'level' ? 'Nueva etapa del camino' : 'Logro'}
+                <span className="reward-medal" data-kind={item.kind}>
+                  {item.kind === 'level' ? <Lotus tone="secondary" size={56} /> : <Icon name={item.kind === 'day' ? 'task_alt' : 'workspace_premium'} fill size={44} />}
+                </span>
+                <p className="t-overline c-variant" style={{ marginTop: 12 }}>
+                  {item.kind === 'level' ? 'Nueva etapa del camino' : item.kind === 'day' ? 'Misiones de hoy' : 'Logro'}
                 </p>
                 <Dialog.Title className="t-modal" style={{ marginTop: 4 }}>
-                  {item.kind === 'level' ? item.name : item.title}
+                  {item.kind === 'level' ? item.name : item.kind === 'day' ? 'Día completo' : item.title}
                 </Dialog.Title>
                 <Dialog.Description className="t-body-m c-variant" style={{ marginTop: 4 }}>
                   {item.kind === 'level'
                     ? item.unlock
-                      ? `Se abrió para ti: ${item.unlock}. Lo encuentras en tu perfil.`
-                      : 'Tu camino sigue creciendo. Lo verás en tu perfil.'
-                    : 'Quedó guardado en tu perfil.'}
+                      ? `Se abrió para ti: ${item.unlock}. Lo encuentras en Mi camino.`
+                      : 'Tu camino sigue creciendo. Míralo en Mi camino.'
+                    : item.kind === 'day'
+                      ? 'Cumpliste las tres misiones. Mañana hay tres nuevas; descansar también es parte de la práctica.'
+                      : 'Quedó guardado en Mi camino.'}
                 </Dialog.Description>
                 <button type="button" className="btn plain sm" onClick={() => setOpen(false)} style={{ marginTop: 12 }}>
                   Cerrar

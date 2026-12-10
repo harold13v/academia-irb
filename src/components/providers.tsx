@@ -5,6 +5,7 @@ import { LazyMotion, MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { LiveProvider } from './live';
+import { useTheme } from './theme-toggle';
 
 const loadFeatures = () => import('@/lib/motion-features').then((m) => m.default);
 
@@ -36,6 +37,7 @@ function useServiceWorker() {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useServiceWorker();
+  const theme = useTheme();
   const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false }, mutations: { retry: 1 } } }));
   return (
     <QueryClientProvider client={qc}>
@@ -47,7 +49,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           </LiveProvider>
         </MotionConfig>
       </LazyMotion>
-      <Toaster position="bottom-center" offset={24} mobileOffset={{ bottom: 96 }} theme="dark" toastOptions={{ style: { background: 'var(--sin-inverse-surface)', color: 'var(--sin-inverse-on-surface)', border: 0, borderRadius: 12, font: '600 14px/20px var(--font-text)' } }} />
+      <Toaster position="bottom-center" offset={24} mobileOffset={{ bottom: 96 }} theme={theme} toastOptions={{ style: { background: 'var(--sin-inverse-surface)', color: 'var(--sin-inverse-on-surface)', border: 0, borderRadius: 12, font: '600 14px/20px var(--font-text)' } }} />
     </QueryClientProvider>
   );
 }

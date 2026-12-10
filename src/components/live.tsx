@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 export type Delta = {
   gained: number; xp: number; level: number; levelName: string; levelUp: boolean; unlock: string | null;
   achievements: { key: string; title: string }[]; daysPracticed: number; currentRun: number; todaySeconds: number; goalSeconds: number;
-  goalMetNow: boolean; reason: string | null;
+  goalMetNow: boolean; reason: string | null; dayComplete?: boolean;
 };
 export type CircleRow = { me: boolean; name: string; minutes: number };
 

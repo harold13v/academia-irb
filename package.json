@@ -16,7 +16,8 @@
     "lint": "eslint src e2e scripts",
     "test": "playwright test",
     "db:seed:demo": "tsx scripts/seed-demo.ts",
-    "session:token": "tsx scripts/session-token.ts"
+    "session:token": "tsx scripts/session-token.ts",
+    "accounts:demo": "tsx scripts/accounts-demo.ts"
   },
   "dependencies": {
     "@radix-ui/react-collapsible": "^1.2.1",

@@ -9,9 +9,10 @@ const SESSION = 'irb_session';
 const ANON = 'irb_anon';
 const key = () => new TextEncoder().encode(process.env.APP_SECRET!);
 
-export async function createSession(userId: string) {
-  const token = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(userId).setIssuedAt().setExpirationTime('30d').sign(key());
-  (await cookies()).set(SESSION, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
+/** remember = true: 30 días. Si no, la cookie muere al cerrar el navegador (y el token a las 12 h). */
+export async function createSession(userId: string, remember = true) {
+  const token = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(userId).setIssuedAt().setExpirationTime(remember ? '30d' : '12h').sign(key());
+  (await cookies()).set(SESSION, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', ...(remember ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
 }
 
 export async function endSession() {

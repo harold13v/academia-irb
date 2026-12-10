@@ -5,6 +5,7 @@
 import type { TransactionSql } from 'postgres';
 import type Redis from 'ioredis';
 import { computeRun } from '../lib/streak';
+import { missionStatus } from '../lib/missions-db';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = TransactionSql<any>; // siempre se ejecuta dentro de la transacción del worker
@@ -25,6 +26,8 @@ export type Delta = {
   goalSeconds: number;
   goalMetNow: boolean;
   reason: string | null;
+  /** las tres misiones del día quedaron cumplidas con este evento */
+  dayComplete: boolean;
 };
 
 let rulesCache: { at: number; rules: Map<string, number> } | null = null;
@@ -130,6 +133,22 @@ export async function processEvent(sql: Tx, redis: Redis, ev: Ev): Promise<Delta
       }
       break;
     }
+    case 'comment.created': {
+      // compartir suma, pero con tope: máximo 3 comentarios con XP al día (no premia el spam)
+      const [{ n }] = (await sql<{ n: number }[]>`select count(*)::int n from xp_ledger where subject = ${ev.subject} and source = 'comment' and ts > ${ev.ts}::timestamptz - interval '1 day'`) as unknown as [{ n: number }];
+      if (n < 3) {
+        const g = await grant(sql, ev.subject, 'comment', R.get('comment'), `${ev.subject}:comment:${ev.props.commentId}`, String(ev.props.commentId), ev.ts);
+        gained += g;
+        if (g) reason = 'Aporte a la comunidad';
+      }
+      break;
+    }
+    case 'live.joined': {
+      const g = await grant(sql, ev.subject, 'live_attend', R.get('live_attend'), `${ev.subject}:live:${ev.props.sessionId}`, String(ev.props.sessionId), ev.ts);
+      gained += g;
+      if (g) reason = 'Clase en vivo';
+      break;
+    }
     case 'note.created': {
       const [{ n }] = (await sql<{ n: number }[]>`select count(*)::int n from xp_ledger where subject = ${ev.subject} and source = 'note' and ts > ${ev.ts}::timestamptz - interval '1 day'`) as unknown as [{ n: number }];
       if (n < 5) gained += await grant(sql, ev.subject, 'note', R.get('note'), `${ev.subject}:note:${ev.props.noteId}`, String(ev.props.noteId), ev.ts);
@@ -139,19 +158,31 @@ export async function processEvent(sql: Tx, redis: Redis, ev: Ev): Promise<Delta
       return null; // eventos de analítica: solo quedan registrados
   }
 
-  return recompute(sql, ev.subject, p.tz, p.goalMin, gained, goalMetNow, reason, ev.ts);
+  // Día completo: las tres misiones del día cumplidas → bono una sola vez por día
+  let dayComplete = false;
+  const ms = await missionStatus(sql as never, ev.subject, day, p.tz);
+  if (ms.all && !ms.bonus) {
+    const g = await grant(sql, ev.subject, 'day_complete', R.get('day_complete'), `${ev.subject}:day:${day}`, day, ev.ts);
+    if (g) (gained += g, (dayComplete = true), (reason = 'Día completo'));
+  }
+
+  const d = await recompute(sql, ev.subject, p.tz, p.goalMin, gained, goalMetNow, reason, ev.ts);
+  return { ...d, dayComplete };
 }
 
 /** Recalcula y materializa subject_stats; otorga logros nuevos (con su XP). */
-export async function recompute(sql: Tx, subject: string, tz: string, goalMin: number, gained: number, goalMetNow: boolean, reason: string | null, at = new Date()): Promise<Delta> {
+export async function recompute(sql: Tx, subject: string, tz: string, goalMin: number, gained: number, goalMetNow: boolean, reason: string | null, at = new Date()): Promise<Omit<Delta, 'dayComplete'>> {
   const today = localDay(new Date(), tz);
-  const [prev] = await sql<{ level: number }[]>`select level from subject_stats where subject = ${subject}`;
+  const [prev] = await sql<{ level: number; best_run: number }[]>`select level, best_run from subject_stats where subject = ${subject}`;
   const dayRows = await sql<{ day: string; seconds: number; goal_met: boolean }[]>`
     select to_char(day, 'YYYY-MM-DD') as day, seconds, goal_met from practice_days where subject = ${subject} and day > ${today}::date - 400`;
   const days = new Set(dayRows.map((r) => r.day));
   const { run, pausesThisMonth } = computeRun(days, today);
-  const [counts] = await sql<{ lessons: number; notes: number; courses: number; total_days: number; goal_days: number }[]>`
+  const [counts] = await sql<{ lessons: number; notes: number; courses: number; total_days: number; goal_days: number; comments: number; lives: number; full_days: number }[]>`
     select (select count(*) from xp_ledger where subject = ${subject} and source in ('lesson_complete','reading_complete'))::int lessons,
+           (select count(*) from events where subject = ${subject} and name = 'comment.created')::int comments,
+           (select count(*) from xp_ledger where subject = ${subject} and source = 'live_attend')::int lives,
+           (select count(*) from xp_ledger where subject = ${subject} and source = 'day_complete')::int full_days,
            (select count(*) from xp_ledger where subject = ${subject} and source = 'note')::int notes,
            (select count(*) from xp_ledger where subject = ${subject} and source = 'course_complete')::int courses,
            (select count(*) from practice_days where subject = ${subject})::int total_days,
@@ -162,6 +193,10 @@ export async function recompute(sql: Tx, subject: string, tz: string, goalMin: n
     notes: counts!.notes,
     course_completed: counts!.courses,
     goal_days: counts!.goal_days,
+    run_days: Math.max(run, prev?.best_run ?? 0),
+    comments: counts!.comments,
+    live_sessions: counts!.lives,
+    day_complete: counts!.full_days,
   };
 
   const earned: { key: string; title: string }[] = [];

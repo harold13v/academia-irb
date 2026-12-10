@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import { Providers } from '@/components/providers';
+import { THEME_COLOR, THEME_COOKIE, asTheme, dataTheme } from '@/lib/theme';
 import { Atmosphere } from '@/components/rayo/atmosphere';
 import './globals.css';
 import './v3.css';
 import './rayo.css';
+import './day.css';
+import './features.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_URL ?? 'https://staging-academia.irbximena.com'),
@@ -15,11 +19,16 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'IRB®', statusBarStyle: 'black-translucent' },
 };
 
-export const viewport: Viewport = { themeColor: '#05041a', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export async function generateViewport(): Promise<Viewport> {
+  const theme = asTheme((await cookies()).get(THEME_COOKIE)?.value);
+  return { themeColor: THEME_COLOR[theme], width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // el tema sale pintado desde el servidor (cookie): ni parpadeo ni salto al hidratar
+  const theme = asTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="es" data-theme="irb-dark" suppressHydrationWarning>
+    <html lang="es" data-theme={dataTheme(theme)} style={{ colorScheme: theme }} suppressHydrationWarning>
       <head>
         {/* la entrada orquestada solo corre en la primera carga de la sesión */}
         <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('irb-entered')?document.documentElement.dataset.entered='1':sessionStorage.setItem('irb-entered','1')}catch(e){}" }} />

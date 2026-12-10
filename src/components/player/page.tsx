@@ -14,6 +14,7 @@ import { useLessonCtx } from '../lesson/context';
 import { ReminderSheet } from '../sin/reminder';
 import { UserMenu, useShell } from '../sin/shell';
 import { StreakPill } from '../sin/streak';
+import { ThemeToggle } from '../theme-toggle';
 import { ClassRow } from '../sin/syllabus';
 import { useUnread } from '../sin/notifications';
 import { CoverArt, Icon, Isotype, Progress, btn } from '../sin/ui';
@@ -295,6 +296,7 @@ export function PlayerPage({ outline, progress, user, kiosk = false }: { outline
         )}
         {shell?.data.user && (
           <>
+            <ThemeToggle />
             {shell.data.streak && <StreakPill streak={shell.data.streak} />}
             <button type="button" className="icon-btn" onClick={shell.openNotifs} aria-label={unread ? `Notificaciones, ${unread} sin leer` : 'Notificaciones'}>
               <Icon name="notifications" />

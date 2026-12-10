@@ -1,0 +1,460 @@
+/* ═══════════════ MODO DÍA · papel, tinta índigo y oro envejecido ═══════════════
+ * El modo que más se usa. Misma voz que Rayo (Bodoni + Hanken, ángulos rectos, filetes finos, espectro para estado),
+ * pero de día: papel crema cálido, tinta índigo profunda para texto y acciones, oro envejecido con contraste AA,
+ * sombras suaves de papel en vez de vidrio. Las portadas generativas y el reproductor siguen nocturnos: son "obras"
+ * enmarcadas sobre el papel, como en una revista impresa.
+ * Se carga después de rayo.css: solo redefine roles y corrige los pocos lugares que pintan con valores fijos.
+ */
+:root[data-theme='irb-light'] {
+  color-scheme: light;
+
+  --fg: 23 19 46;
+  --bg: 251 248 242;
+  --bg2: 255 255 255;
+  --gold: 168 122 60;
+  --ink: 23 19 46;
+  --page-bg: #fbf8f2;
+
+  /* papel: el fondo es crema; las tarjetas son blancas (luz), los contenedores descienden hacia el lino */
+  --sin-surface-dim: #f1ece2;
+  --sin-surface: #fbf8f2;
+  --sin-surface-container-lowest: #ffffff;
+  --sin-surface-container-low: #fdfbf7;
+  --sin-surface-container: #f7f3ec;
+  --sin-surface-container-high: #f0ebe1;
+  --sin-surface-container-highest: #e7e0d3;
+  --sin-surface-bright: #ffffff;
+  --irb-sidebar-bg: #f6f1e7;
+  --irb-nav-active: #ece8fb;
+  --irb-neutral: #c9c2d6;
+
+  /* tinta índigo de v2 (#17132e) para el texto; secundario y filetes en la misma tinta, más suave */
+  --sin-on-surface: #17132e;
+  --sin-on-surface-variant: #5b5672;
+  --sin-outline: #8b85a0;
+  --sin-outline-variant: #17132e1f;
+
+  /* acción = tinta índigo sólida con texto papel; el oro envejecido es el acento */
+  --sin-primary: #1d1757;
+  --sin-on-primary: #fbf8f2;
+  --sin-primary-container: #f3e9d6;
+  --sin-on-primary-container: #5a3d12;
+  --sin-primary-fixed: #1d1757;
+  --sin-primary-fixed-dim: #9a6a2b;
+  --sin-inverse-primary: #d6b27a;
+  --sin-secondary: #4b3bd1;
+  --sin-secondary-container: #e9e6ff;
+  --sin-on-secondary-container: #241a7d;
+  --sin-tertiary: #a33c78;
+  --sin-tertiary-container: #fbe4f1;
+  --sin-on-tertiary-container: #5c1640;
+  --sin-success: #3e7a12;
+  --sin-success-container: #e5f3d6;
+  --sin-on-success-container: #1f3d08;
+  --sin-warning: #8a6200;
+  --sin-warning-container: #fff2c9;
+  --sin-on-warning-container: #4a3500;
+  --sin-error: #c2362b;
+  --sin-error-container: #fde3e0;
+  --sin-on-error-container: #6b120b;
+  --sin-info: #1f5fc4;
+  --sin-info-container: #e2ecff;
+  --sin-on-info-container: #0d2d66;
+  --sin-inverse-surface: #17132e;
+  --sin-inverse-on-surface: #fbf8f2;
+  --sin-scrim: #17132e;
+
+  --irb-gold: #9a6a2b;
+  --irb-gold-2: #7c521b;
+  --irb-paper: #17132e;
+  --irb-ink: #fbf8f2;
+  --irb-rule: rgb(23 19 46 / 0.12);
+  --irb-primary-glow: 0 0 0 1px #1d175733, 0 12px 32px -12px #1d175766;
+  --irb-glow-primary: 0 0 0 1px #9a6a2b40, 0 10px 28px -10px #9a6a2b66;
+  --irb-glow-indigo: 0 0 50px -12px #4b3bd133;
+  --irb-border-grad: linear-gradient(135deg, #9a6a2b99, transparent 35%, transparent 65%, #4b3bd199);
+  --irb-glass-bar: #fbf8f2cc;
+  --irb-glass-bar-opaque: #fbf8f2f5;
+  --irb-glass-border: #17132e14;
+  --irb-player-pill: #0d0b2ecc;
+  --irb-hairline: inset 0 0 0 1px rgb(23 19 46 / 0.08);
+  --irb-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --irb-elev-1: 0 1px 1px rgb(23 19 46 / 0.04), 0 2px 6px -1px rgb(23 19 46 / 0.05), 0 12px 28px -14px rgb(40 30 80 / 0.14);
+  --irb-elev-2: 0 1px 2px rgb(23 19 46 / 0.05), 0 8px 20px -6px rgb(23 19 46 / 0.08), 0 30px 60px -28px rgb(40 30 80 / 0.28);
+  --irb-ring: rgb(154 106 43 / 0.16);
+  --hover: color-mix(in srgb, var(--sin-on-surface) 5%, transparent);
+  --focus: color-mix(in srgb, var(--sin-on-surface) 9%, transparent);
+  --pressed: color-mix(in srgb, var(--sin-on-surface) 12%, transparent);
+
+  --tag-sec: #3b2db8;
+  --tag-ter: #93306b;
+  --tag-suc: #34680f;
+  --tag-warm: #6b4a17;
+}
+
+/* ───────── lienzo ───────── */
+:root[data-theme='irb-light'] {
+  background: #fbf8f2;
+}
+:root[data-theme='irb-light'] body {
+  background:
+    radial-gradient(1100px 560px at 50% -14%, rgb(122 108 240 / 0.1), transparent 62%),
+    radial-gradient(760px 480px at 100% 100%, rgb(214 178 122 / 0.12), transparent 60%),
+    #fbf8f2;
+  background-attachment: fixed;
+}
+:root[data-theme='irb-light'][data-ray] body {
+  background: transparent;
+}
+/* grano de papel (el ruido de noche se vuelve fibra) */
+:root[data-theme='irb-light'] body::after {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+}
+:root[data-theme='irb-light'] .rayo-bg {
+  background: radial-gradient(ellipse at 50% 20%, #efeaff, #fbf8f2 70%);
+}
+:root[data-theme='irb-light'] ::selection {
+  background: #1d1757;
+  color: #fbf8f2;
+}
+:root[data-theme='irb-light'] :focus-visible {
+  outline-color: #4b3bd1;
+}
+
+/* cursor de anillo: tinta en vez de crema */
+:root[data-theme='irb-light'] .rayo-cursor {
+  border-color: rgb(23 19 46 / 0.45);
+}
+:root[data-theme='irb-light'] .rayo-cursor[data-state='link'] {
+  border-color: rgb(154 106 43 / 0.9);
+}
+:root[data-theme='irb-light'] .rayo-cursor span {
+  color: #fbf8f2;
+}
+:root[data-theme='irb-light'] .rayo-cursor[data-state='media'] {
+  background: #17132e;
+  border-color: #17132e;
+}
+:root[data-theme='irb-light'] .rayo-dot {
+  background: #17132e;
+}
+
+/* ───────── shell ───────── */
+@media (min-width: 1024px) {
+  :root[data-theme='irb-light'] .sidebar {
+    background: linear-gradient(180deg, rgb(246 241 231 / 0.94), rgb(246 241 231 / 0.82));
+    box-shadow: inset -1px 0 0 rgb(23 19 46 / 0.08);
+  }
+}
+:root[data-theme='irb-light'] .sb-brand {
+  filter: invert(1) brightness(0.24) sepia(0.4) hue-rotate(210deg) saturate(3);
+}
+:root[data-theme='irb-light'] .sb-item[aria-current='page'] {
+  background: linear-gradient(90deg, rgb(75 59 209 / 0.09), transparent 85%);
+  color: #17132e;
+}
+:root[data-theme='irb-light'] .sb-item[aria-current='page'] .ms {
+  color: #4b3bd1;
+}
+:root[data-theme='irb-light'] .sb-badge {
+  background: #1d1757;
+  color: #fbf8f2;
+}
+:root[data-theme='irb-light'] .topbar[data-scrolled='true'] {
+  background: #fbf8f2;
+  box-shadow: inset 0 -1px 0 rgb(23 19 46 / 0.08);
+}
+@supports (backdrop-filter: blur(20px)) {
+  :root[data-theme='irb-light']:not(.no-blur) .topbar[data-scrolled='true'] {
+    background: rgb(251 248 242 / 0.78);
+  }
+  :root[data-theme='irb-light']:not(.no-blur) .scrim {
+    background: rgb(23 19 46 / 0.28);
+  }
+}
+:root[data-theme='irb-light'] .search-trigger {
+  background: #ffffff;
+  border-color: rgb(23 19 46 / 0.1);
+  box-shadow: 0 1px 2px rgb(23 19 46 / 0.04);
+}
+:root[data-theme='irb-light'] .search-trigger:hover {
+  background: #ffffff;
+  border-color: rgb(154 106 43 / 0.55);
+}
+:root[data-theme='irb-light'] .kbd {
+  background: var(--sin-surface-container);
+  color: var(--sin-on-surface-variant);
+}
+:root[data-theme='irb-light'] .mnav-bar,
+:root[data-theme='irb-light'] .mnav-search {
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: inset 0 0 0 1px rgb(23 19 46 / 0.08), 0 16px 40px -12px rgb(40 30 80 / 0.25);
+}
+:root[data-theme='irb-light'] .mnav-item[aria-current='page'] {
+  background: linear-gradient(180deg, transparent 60%, rgb(75 59 209 / 0.1)) !important;
+  box-shadow: inset 0 -2px 0 #4b3bd1;
+}
+:root[data-theme='irb-light'] .mnav-item[aria-current='page'] .ms {
+  color: #4b3bd1;
+}
+:root[data-theme='irb-light'] .dot-badge {
+  box-shadow: 0 0 0 2px #fbf8f2;
+}
+
+/* ───────── tarjetas: papel blanco con sombra de libro, no vidrio ───────── */
+:root[data-theme='irb-light'] .card,
+:root[data-theme='irb-light'] .goal-card,
+:root[data-theme='irb-light'] .lotus-card {
+  background: #ffffff;
+  box-shadow: var(--irb-hairline), var(--irb-elev-1);
+}
+:root[data-theme='irb-light'] .card.interactive:hover,
+:root[data-theme='irb-light'] a.goal-card:hover {
+  box-shadow: inset 0 0 0 1px rgb(154 106 43 / 0.4), var(--irb-elev-2);
+}
+:root[data-theme='irb-light'] .card.interactive::after,
+:root[data-theme='irb-light'] .card.interactive:hover::after {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(214 178 122 / 0.16), transparent 45%);
+}
+:root[data-theme='irb-light'] .card.glass,
+:root[data-theme='irb-light'] .glass-input {
+  border-color: rgb(23 19 46 / 0.08);
+  box-shadow: var(--irb-elev-1);
+}
+:root[data-theme='irb-light'] .dialog,
+:root[data-theme='irb-light'] .popover,
+:root[data-theme='irb-light'] .menu,
+:root[data-theme='irb-light'] .sheet,
+:root[data-theme='irb-light'] .side-panel {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(23 19 46 / 0.06), 0 30px 70px -20px rgb(40 30 80 / 0.35);
+}
+
+/* hero "Siguiente paso": papel claro con la obra nocturna enmarcada a la derecha */
+:root[data-theme='irb-light'] .hx {
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(214 178 122 / 0.12), transparent 55%),
+    radial-gradient(70% 90% at 100% 100%, rgb(122 108 240 / 0.08), transparent 60%),
+    #ffffff;
+  box-shadow: var(--irb-hairline), var(--irb-elev-2);
+}
+:root[data-theme='irb-light'] .hx::before {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.96) 0%, rgb(255 255 255 / 0.85) 55%, rgb(255 255 255 / 0.4) 100%);
+}
+:root[data-theme='irb-light'] .hx-ambient {
+  opacity: 0.25;
+}
+:root[data-theme='irb-light'] .hx-sub {
+  color: #5b5672;
+}
+:root[data-theme='irb-light'] .hx-art {
+  box-shadow: 0 0 0 1px rgb(23 19 46 / 0.12), 0 30px 60px -28px rgb(23 19 46 / 0.55);
+}
+
+/* titulares: la tinta índigo con remate en oro envejecido */
+:root[data-theme='irb-light'] .r-em,
+:root[data-theme='irb-light'] .r-title em {
+  color: #9a6a2b;
+}
+
+/* botones */
+:root[data-theme='irb-light'] .btn.primary {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 6px 16px -8px rgb(29 23 87 / 0.6);
+}
+:root[data-theme='irb-light'] .btn.primary::before {
+  background: linear-gradient(100deg, #2b2380, #4b3bd1);
+}
+:root[data-theme='irb-light'] .btn.tertiary,
+:root[data-theme='irb-light'] .btn.glass,
+:root[data-theme='irb-light'] .btn.outlined {
+  background: #ffffff;
+  border-color: rgb(23 19 46 / 0.2);
+}
+:root[data-theme='irb-light'] .btn.tertiary:hover,
+:root[data-theme='irb-light'] .btn.glass:hover,
+:root[data-theme='irb-light'] .btn.outlined:hover {
+  border-color: #17132e;
+}
+:root[data-theme='irb-light'] .btn.secondary {
+  background: #17132e;
+  color: #fbf8f2;
+}
+
+/* progreso: pista de lino, barra en oro → índigo */
+:root[data-theme='irb-light'] .progress {
+  background: rgb(23 19 46 / 0.08);
+  box-shadow: none;
+}
+:root[data-theme='irb-light'] .progress > span {
+  background: linear-gradient(90deg, #b8894a, #9a6a2b 40%, #4b3bd1);
+  box-shadow: none;
+}
+
+/* tags sobre papel */
+:root[data-theme='irb-light'] .tag {
+  background: rgb(23 19 46 / 0.04);
+  color: #4a4560;
+  box-shadow: inset 0 0 0 1px rgb(23 19 46 / 0.12);
+}
+:root[data-theme='irb-light'] .tag.primary {
+  background: #f6ecd9;
+  color: #6b4a17;
+  box-shadow: inset 0 0 0 1px rgb(154 106 43 / 0.35);
+}
+:root[data-theme='irb-light'] .tag.secondary {
+  background: #eeebff;
+  box-shadow: inset 0 0 0 1px rgb(75 59 209 / 0.25);
+}
+:root[data-theme='irb-light'] .tag.tertiary {
+  background: #fcebf4;
+  box-shadow: inset 0 0 0 1px rgb(163 60 120 / 0.25);
+}
+:root[data-theme='irb-light'] .tag.success {
+  background: #eaf5de;
+  box-shadow: inset 0 0 0 1px rgb(62 122 18 / 0.25);
+}
+
+/* cifras del perfil: tinta con luz del espectro (de noche son blancas) */
+:root[data-theme='irb-light'] .stat {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tint, #7a6cf0) 12%, transparent), transparent 60%),
+    #ffffff;
+  box-shadow: var(--irb-hairline), var(--irb-elev-1);
+}
+:root[data-theme='irb-light'] .stat b,
+:root[data-theme='irb-light'] .ring b {
+  background: linear-gradient(180deg, #17132e 20%, color-mix(in srgb, var(--tint, #9a6a2b) 80%, #17132e) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root[data-theme='irb-light'] .stat-ico {
+  background: color-mix(in srgb, var(--tint, #7a6cf0) 14%, #fff);
+  color: color-mix(in srgb, var(--tint, #7a6cf0) 80%, #17132e);
+}
+
+/* racha y semana */
+:root[data-theme='irb-light'] .week-dot {
+  background: #ffffff;
+  border-color: rgb(23 19 46 / 0.14);
+}
+:root[data-theme='irb-light'] .week-link {
+  background: rgb(23 19 46 / 0.12);
+}
+:root[data-theme='irb-light'] .week-link.on {
+  background: var(--irb-spectrum);
+}
+:root[data-theme='irb-light'] .streak-pill {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(23 19 46 / 0.1);
+}
+
+/* campos y controles */
+:root[data-theme='irb-light'] .field {
+  background: #ffffff;
+  border-color: rgb(23 19 46 / 0.16);
+}
+:root[data-theme='irb-light'] .field:focus {
+  border-color: #4b3bd1;
+  box-shadow: 0 0 0 4px rgb(75 59 209 / 0.12);
+}
+:root[data-theme='irb-light'] .switch {
+  background: #e7e0d3;
+  border-color: rgb(23 19 46 / 0.18);
+}
+:root[data-theme='irb-light'] .switch[aria-checked='true'] {
+  background: #1d1757;
+  border-color: #1d1757;
+}
+:root[data-theme='irb-light'] .chip {
+  background: #ffffff;
+  border-color: rgb(23 19 46 / 0.16);
+}
+:root[data-theme='irb-light'] .chip[aria-checked='true'],
+:root[data-theme='irb-light'] .chip[aria-pressed='true'] {
+  background: #1d1757;
+  color: #fbf8f2;
+  border-color: #1d1757;
+}
+
+/* clase: barras y paneles alrededor del video */
+:root[data-theme='irb-light'] .classbar,
+:root[data-theme='irb-light'] .rpanel {
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: inset 0 0 0 1px rgb(23 19 46 / 0.08), var(--irb-elev-1);
+}
+:root[data-theme='irb-light'] .rtabs {
+  border-bottom-color: rgb(23 19 46 / 0.08);
+}
+:root[data-theme='irb-light'] .checklist label {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(23 19 46 / 0.08);
+}
+:root[data-theme='irb-light'] .checklist label:hover {
+  background: #fdfbf7;
+}
+:root[data-theme='irb-light'] .checklist input::after {
+  border-color: #fbf8f2;
+}
+:root[data-theme='irb-light'] .prose-irb {
+  color: #2b2645;
+}
+:root[data-theme='irb-light'] .ai-dock-in,
+:root[data-theme='irb-light'] .cb-badge {
+  background: #ffffff;
+}
+:root[data-theme='irb-light'] .risk-note {
+  background: #fbf1df;
+  color: #6b4a17;
+}
+:root[data-theme='irb-light'] .presence {
+  color: #5b5672;
+}
+:root[data-theme='irb-light'] .dev-notice .card.glass {
+  background: rgb(255 255 255 / 0.9);
+}
+/* el bloque del embudo FAM conserva su noche (es una pieza de marca) */
+:root[data-theme='irb-light'] .fam-cta {
+  color: #f3efe6;
+  --sin-on-surface: #f3efe6;
+  --sin-on-surface-variant: #b9b4c6;
+}
+:root[data-theme='irb-light'] .empty .illu circle[fill] {
+  fill: #f0ebe1;
+}
+
+/* catálogo: la tarjeta-libro ya es papel; solo se ajusta el filo */
+:root[data-theme='irb-light'] .cat-card {
+  box-shadow: 0 1px 2px rgb(23 19 46 / 0.06), 0 24px 50px -30px rgb(40 30 80 / 0.4);
+}
+
+/* cambio de tema: la vista nueva se abre en círculo (theme-toggle.tsx); sin fundido cruzado por defecto */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switch] * {
+  transition: none !important;
+}
+
+/* el reproductor es siempre una sala oscura: el video no se ve sobre papel */
+:root[data-theme='irb-light'] .vcard {
+  background: #05041a;
+  --sin-surface-dim: #030212;
+  --sin-on-surface: #f3efe6;
+  --sin-on-surface-variant: #b9b4c6;
+  --fg: 243 239 230;
+  --bg: 5 4 26;
+  color: #f3efe6;
+  box-shadow: 0 0 0 1px rgb(23 19 46 / 0.15), 0 40px 80px -40px rgb(23 19 46 / 0.6);
+}
+:root[data-theme='irb-light'] .vcard .dev-notice .card.glass {
+  background: rgb(13 11 46 / 0.9);
+  color: #f3efe6;
+}
+:root[data-theme='irb-light'] .vcard .tag {
+  color: #f1dcb4;
+  background: rgb(214 178 122 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(214 178 122 / 0.35);
+}

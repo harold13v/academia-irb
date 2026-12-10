@@ -146,6 +146,18 @@
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --hover: color-mix(in srgb, var(--sin-on-surface) 6%, transparent);
+
+  /* canales RGB por tema (day.css los invierte): primer plano, fondo de cromo, oro y tinta */
+  --fg: 243 239 230;
+  --bg: 5 4 26;
+  --bg2: 7 6 31;
+  --gold: 214 178 122;
+  --ink: 23 19 46;
+  --tag-sec: #cfc9ff;
+  --tag-ter: #f7b9de;
+  --tag-suc: #b9e58a;
+  --tag-warm: #f1dcb4;
+  --page-bg: #05041a;
 }
 
 /* ───────── base ───────── */
@@ -386,7 +398,7 @@ body::after {
   gap: 14px;
   font: italic 400 clamp(15px, 1.05vw, 17px) / 1.2 var(--font-serif);
   letter-spacing: 0;
-  color: rgb(243 239 230 / 0.78);
+  color: rgb(var(--fg) / 0.78);
 }
 .r-eyebrow::before,
 .hx-over::before {
@@ -448,13 +460,13 @@ body::after {
 .btn.tonal {
   background: transparent;
   color: var(--irb-gold);
-  border-color: rgb(214 178 122 / 0.5);
+  border-color: rgb(var(--gold) / 0.5);
 }
 .btn.tertiary,
 .btn.glass,
 .btn.outlined {
-  background: rgb(243 239 230 / 0.02);
-  border-color: rgb(243 239 230 / 0.32);
+  background: rgb(var(--fg) / 0.02);
+  border-color: rgb(var(--fg) / 0.32);
   box-shadow: none;
 }
 .btn.tertiary:hover,
@@ -470,10 +482,10 @@ body::after {
   letter-spacing: 0.04em;
 }
 .btn.cta-glow {
-  box-shadow: 0 10px 34px -10px rgb(214 178 122 / 0.6);
+  box-shadow: 0 10px 34px -10px rgb(var(--gold) / 0.6);
 }
 .btn.cta-glow:hover {
-  box-shadow: 0 14px 40px -8px rgb(214 178 122 / 0.85);
+  box-shadow: 0 14px 40px -8px rgb(var(--gold) / 0.85);
 }
 
 /* ───────── tags: versalitas espaciadas, cuadradas ───────── */
@@ -483,31 +495,31 @@ body::after {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 3px 9px;
-  background: rgb(243 239 230 / 0.06);
-  color: rgb(243 239 230 / 0.78);
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.1);
+  background: rgb(var(--fg) / 0.06);
+  color: rgb(var(--fg) / 0.78);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.1);
 }
 .tag .ms {
   font-size: 14px;
 }
 .tag.primary {
-  background: rgb(214 178 122 / 0.12);
+  background: rgb(var(--gold) / 0.12);
   color: var(--irb-gold);
-  box-shadow: inset 0 0 0 1px rgb(214 178 122 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(var(--gold) / 0.35);
 }
 .tag.secondary {
   background: rgb(122 108 240 / 0.16);
-  color: #cfc9ff;
+  color: var(--tag-sec);
   box-shadow: inset 0 0 0 1px rgb(122 108 240 / 0.35);
 }
 .tag.tertiary {
   background: rgb(241 150 206 / 0.12);
-  color: #f7b9de;
+  color: var(--tag-ter);
   box-shadow: inset 0 0 0 1px rgb(241 150 206 / 0.3);
 }
 .tag.success {
   background: rgb(139 211 54 / 0.12);
-  color: #b9e58a;
+  color: var(--tag-suc);
   box-shadow: inset 0 0 0 1px rgb(139 211 54 / 0.3);
 }
 
@@ -515,7 +527,7 @@ body::after {
 .card,
 .goal-card,
 .lotus-card {
-  background: color-mix(in srgb, #0d0b2e 78%, transparent);
+  background: color-mix(in srgb, var(--sin-surface-container-lowest) 78%, transparent);
   box-shadow: var(--irb-hairline), var(--irb-elev-1);
 }
 .goal-card,
@@ -526,15 +538,15 @@ body::after {
 .card.interactive:hover,
 a.goal-card:hover {
   transform: translateY(-3px);
-  box-shadow: inset 0 0 0 1px rgb(214 178 122 / 0.32), var(--irb-elev-2);
+  box-shadow: inset 0 0 0 1px rgb(var(--gold) / 0.32), var(--irb-elev-2);
 }
 .card.interactive::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(214 178 122 / 0.13), transparent 45%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--gold) / 0.13), transparent 45%);
   opacity: 0;
   transition: opacity 0.4s;
 }
 .card.interactive:hover::after {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(214 178 122 / 0.13), transparent 45%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--gold) / 0.13), transparent 45%);
   opacity: 1;
 }
 .glow-border::before {
@@ -545,12 +557,12 @@ a.goal-card:hover {
 .menu,
 .side-panel {
   border-radius: 3px;
-  border-color: rgb(243 239 230 / 0.12);
+  border-color: rgb(var(--fg) / 0.12);
 }
 
 /* ───────── progreso: oro → crema; el espectro para lo que avanza ───────── */
 .progress {
-  background: rgb(243 239 230 / 0.1);
+  background: rgb(var(--fg) / 0.1);
   box-shadow: none;
   border-radius: 0;
 }
@@ -566,8 +578,8 @@ a.goal-card:hover {
 /* ───────── shell: barra lateral de noche, marca de v2, indicador espectral ───────── */
 @media (min-width: 1024px) {
   .sidebar {
-    background: linear-gradient(180deg, rgb(5 4 26 / 0.86), rgb(5 4 26 / 0.7));
-    box-shadow: inset -1px 0 0 rgb(243 239 230 / 0.07);
+    background: linear-gradient(180deg, rgb(var(--bg) / 0.86), rgb(var(--bg) / 0.7));
+    box-shadow: inset -1px 0 0 rgb(var(--fg) / 0.07);
   }
 }
 .sb-logo {
@@ -610,16 +622,16 @@ a.goal-card:hover {
 .sb-item {
   font: 500 14.5px/20px var(--font-text);
   letter-spacing: 0.01em;
-  color: rgb(243 239 230 / 0.78);
+  color: rgb(var(--fg) / 0.78);
   border-radius: 0;
   transition: color 0.25s, background 0.25s;
 }
 .sb-item:hover {
-  background: rgb(243 239 230 / 0.04);
+  background: rgb(var(--fg) / 0.04);
   color: var(--sin-on-surface);
 }
 .sb-item[aria-current='page'] {
-  background: linear-gradient(90deg, rgb(214 178 122 / 0.12), transparent 80%);
+  background: linear-gradient(90deg, rgb(var(--gold) / 0.12), transparent 80%);
   color: var(--sin-on-surface);
 }
 .sb-item[aria-current='page'] .ms {
@@ -636,7 +648,7 @@ a.goal-card:hover {
 }
 .sb-badge {
   border-radius: 0;
-  background: rgb(214 178 122 / 0.16);
+  background: rgb(var(--gold) / 0.16);
   color: var(--irb-gold);
 }
 
@@ -644,26 +656,26 @@ a.goal-card:hover {
 .search-trigger {
   border-radius: 0;
   height: 44px;
-  background: rgb(5 4 26 / 0.45);
-  border: 1px solid rgb(243 239 230 / 0.12);
+  background: rgb(var(--bg) / 0.45);
+  border: 1px solid rgb(var(--fg) / 0.12);
   transition: border-color 0.3s, background 0.3s;
 }
 .search-trigger:hover {
-  border-color: rgb(214 178 122 / 0.55);
-  background: rgb(5 4 26 / 0.6);
+  border-color: rgb(var(--gold) / 0.55);
+  background: rgb(var(--bg) / 0.6);
 }
 .search-trigger > span:not(.kbd):not(.ms) {
   font: italic 400 16px/1 var(--font-serif);
-  color: rgb(243 239 230 / 0.6);
+  color: rgb(var(--fg) / 0.6);
 }
 .kbd {
   border-radius: 0;
-  border-color: rgb(243 239 230 / 0.2);
+  border-color: rgb(var(--fg) / 0.2);
   letter-spacing: 0.06em;
 }
 .topbar[data-scrolled='true'] {
-  background: rgb(5 4 26 / 0.78);
-  box-shadow: inset 0 -1px 0 rgb(243 239 230 / 0.07);
+  background: rgb(var(--bg) / 0.78);
+  box-shadow: inset 0 -1px 0 rgb(var(--fg) / 0.07);
 }
 @supports (backdrop-filter: blur(20px)) {
   html:not(.no-blur) .topbar[data-scrolled='true'] {
@@ -675,7 +687,7 @@ a.goal-card:hover {
   gap: 10px;
 }
 .ask-top {
-  border-color: rgb(214 178 122 / 0.45);
+  border-color: rgb(var(--gold) / 0.45);
 }
 .dot-badge {
   background: #ff4a3d;
@@ -687,8 +699,8 @@ a.goal-card:hover {
 .mnav-bar,
 .mnav-search {
   border-radius: 2px !important;
-  background: rgb(5 4 26 / 0.95);
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.12), 0 20px 40px -10px rgb(0 0 0 / 0.7);
+  background: rgb(var(--bg) / 0.95);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.12), 0 20px 40px -10px rgb(0 0 0 / 0.7);
 }
 .mnav-item {
   border-radius: 0 !important;
@@ -697,7 +709,7 @@ a.goal-card:hover {
 }
 .mnav-item[aria-current='page'] {
   color: var(--sin-on-surface);
-  background: linear-gradient(180deg, transparent 60%, rgb(214 178 122 / 0.14)) !important;
+  background: linear-gradient(180deg, transparent 60%, rgb(var(--gold) / 0.14)) !important;
   box-shadow: inset 0 -2px 0 var(--irb-gold);
 }
 .mnav-item[aria-current='page'] .ms {
@@ -707,8 +719,8 @@ a.goal-card:hover {
 /* ───────── hero "Siguiente paso": texto editorial + obra enmarcada ───────── */
 .hx {
   border-radius: 3px;
-  background: linear-gradient(180deg, rgb(243 239 230 / 0.035), transparent 40%), rgb(7 6 31 / 0.62);
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.09), var(--irb-elev-2);
+  background: linear-gradient(180deg, rgb(var(--fg) / 0.035), transparent 40%), rgb(var(--bg2) / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.09), var(--irb-elev-2);
   padding: 20px;
   margin-bottom: 56px;
 }
@@ -720,7 +732,7 @@ a.goal-card:hover {
   }
 }
 .hx::before {
-  background: linear-gradient(90deg, rgb(5 4 26 / 0.9) 0%, rgb(5 4 26 / 0.6) 55%, rgb(5 4 26 / 0.2) 100%);
+  background: linear-gradient(90deg, rgb(var(--bg) / 0.9) 0%, rgb(var(--bg) / 0.6) 55%, rgb(var(--bg) / 0.2) 100%);
 }
 .hx-copy {
   gap: 16px;
@@ -733,7 +745,7 @@ a.goal-card:hover {
 }
 .hx-sub {
   font: 400 17px/26px var(--font-text);
-  color: rgb(243 239 230 / 0.72);
+  color: rgb(var(--fg) / 0.72);
 }
 .hx-meta {
   font-size: 13px;
@@ -822,7 +834,7 @@ a.goal-card:hover {
 
 /* ───────── objetivos y listas ───────── */
 .goal-card {
-  background: rgb(7 6 31 / 0.6);
+  background: rgb(var(--bg2) / 0.6);
 }
 .goal-card .cover-16x9,
 .thumb,
@@ -850,13 +862,13 @@ a.goal-card:hover {
 }
 .presence {
   font: italic 400 15px/1.2 var(--font-serif);
-  color: rgb(243 239 230 / 0.72);
+  color: rgb(var(--fg) / 0.72);
 }
 .pills > span {
   border-radius: 0;
   height: 30px;
   background: transparent;
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.16);
   font: 600 11px/1 var(--font-text);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1018,7 +1030,7 @@ a.goal-card:hover .cover-art canvas,
 .prose-irb {
   font-size: 17px;
   line-height: 1.7;
-  color: rgb(243 239 230 / 0.82);
+  color: rgb(var(--fg) / 0.82);
 }
 .cls-row {
   border-radius: 0;
@@ -1086,16 +1098,16 @@ a.goal-card:hover .cover-art canvas,
   box-shadow: 0 0 0 1px rgb(243 239 230 / 0.6), 0 24px 60px -10px rgb(214 178 122 / 0.6);
 }
 .classbar {
-  background: rgb(7 6 31 / 0.78);
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.1), var(--irb-elev-1);
+  background: rgb(var(--bg2) / 0.78);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.1), var(--irb-elev-1);
 }
 .cb-title {
   font: 400 21px/1.15 var(--font-serif);
   letter-spacing: -0.01em;
 }
 .rpanel {
-  background: rgb(7 6 31 / 0.82);
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.09), var(--irb-elev-1);
+  background: rgb(var(--bg2) / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.09), var(--irb-elev-1);
 }
 .rtab {
   font: 500 14px/1 var(--font-text);
@@ -1117,8 +1129,8 @@ a.goal-card:hover .cover-art canvas,
   border-color: #05041a;
 }
 .checklist label:has(input:checked) {
-  background: rgb(214 178 122 / 0.07);
-  box-shadow: inset 0 0 0 1px rgb(214 178 122 / 0.3);
+  background: rgb(var(--gold) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--gold) / 0.3);
 }
 .fam-cta {
   background:
@@ -1145,8 +1157,8 @@ a.goal-card:hover .cover-art canvas,
 .stat {
   background:
     radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tint, #7a6cf0) 20%, transparent), transparent 60%),
-    rgb(7 6 31 / 0.66);
-  box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.09), var(--irb-elev-1);
+    rgb(var(--bg2) / 0.66);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.09), var(--irb-elev-1);
 }
 .stat b,
 .ring b {
@@ -1179,8 +1191,8 @@ a.goal-card:hover .cover-art canvas,
 /* ───────── campos ───────── */
 .field {
   border-radius: 0;
-  border-color: rgb(243 239 230 / 0.22);
-  background: rgb(5 4 26 / 0.5);
+  border-color: rgb(var(--fg) / 0.22);
+  background: rgb(var(--bg) / 0.5);
   height: 52px;
 }
 .field:focus {
@@ -1444,9 +1456,9 @@ a.goal-card:hover .cover-art canvas,
 /* nota de racha y avisos: oro sobre noche, no oliva */
 .risk-note {
   border-radius: 0;
-  background: rgb(214 178 122 / 0.09);
-  color: #f1dcb4;
-  box-shadow: inset 2px 0 0 var(--irb-gold), inset 0 0 0 1px rgb(214 178 122 / 0.22);
+  background: rgb(var(--gold) / 0.09);
+  color: var(--tag-warm);
+  box-shadow: inset 2px 0 0 var(--irb-gold), inset 0 0 0 1px rgb(var(--gold) / 0.22);
 }
 .risk-note .ms {
   color: var(--irb-gold);
@@ -1458,10 +1470,10 @@ a.goal-card:hover .cover-art canvas,
   border-radius: 2px;
 }
 .ai-dock {
-  background: rgb(243 239 230 / 0.14);
+  background: rgb(var(--fg) / 0.14);
 }
 .ai-dock-in {
-  background: #0d0b2e;
+  background: var(--sin-surface-container-lowest);
 }
 .ai-dock-in b,
 .ai-dock-in .t-label-l {
@@ -1471,11 +1483,11 @@ a.goal-card:hover .cover-art canvas,
 }
 .cb-badge {
   border-radius: 1px;
-  background: #0d0b2e;
+  background: var(--sin-surface-container-lowest);
 }
 .cls-row[aria-current='true'],
 .cls-row.current {
-  background: linear-gradient(90deg, rgb(214 178 122 / 0.12), transparent 85%);
+  background: linear-gradient(90deg, rgb(var(--gold) / 0.12), transparent 85%);
   box-shadow: inset 2px 0 0 var(--irb-gold);
 }
 .cls-row .now {

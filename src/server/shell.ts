@@ -2,11 +2,16 @@ import 'server-only';
 import { sql } from '@/db';
 import { cached } from './redis';
 import { currentUser } from './session';
+import { getGameMini, type GameMini } from './game';
+import { liveNow } from './live';
 import { getWeeklyStreak, type WeeklyStreak } from './social';
 
 export type SearchItem = { group: 'Curso' | 'Clase' | 'Práctica' | 'Círculo'; title: string; sub: string; href: string; cover: string | null };
 export type ShellData = {
-  user: { id: string; name: string; email: string; hideStreak: boolean; reminderHour: number | null } | null;
+  user: { id: string; name: string; email: string; hideStreak: boolean; reminderHour: number | null; role: string } | null;
+  game: GameMini | null;
+  /** transmisión abierta ahora (punto rojo en el menú) */
+  live: { id: number; title: string } | null;
   streak: WeeklyStreak | null;
   unread: number;
   index: SearchItem[];
@@ -31,8 +36,10 @@ const searchIndex = () =>
 export async function getShellData(): Promise<ShellData> {
   const user = await currentUser();
   const index = await searchIndex();
-  if (!user) return { user: null, streak: null, unread: 0, index, next: { href: '/practicas/fuegos', title: 'Fuegos' } };
-  const [streak, [u], circle, [nx]] = await Promise.all([
+  if (!user) return { user: null, game: null, live: null, streak: null, unread: 0, index, next: { href: '/practicas/fuegos', title: 'Fuegos' } };
+  const [game, live, streak, [u], circle, [nx]] = await Promise.all([
+    getGameMini(`u:${user.id}`, user.dailyGoalMin, user.timezone),
+    liveNow(),
     getWeeklyStreak(`u:${user.id}`, user.timezone, user.hideStreak),
     sql<{ n: number }[]>`select count(*)::int n from notifications where user_id = ${user.id} and read_at is null`,
     sql<{ name: string }[]>`select c.name from circle_members m join circles c on c.id = m.circle_id where m.user_id = ${user.id} order by c.week_start desc limit 1`,
@@ -41,7 +48,9 @@ export async function getShellData(): Promise<ShellData> {
       where p.user_id = ${user.id} and c.kind = 'course' order by p.updated_at desc limit 1`,
   ]);
   return {
-    user: { id: user.id, name: user.name, email: user.email, hideStreak: user.hideStreak, reminderHour: user.reminderHour ?? null },
+    user: { id: user.id, name: user.name, email: user.email, hideStreak: user.hideStreak, reminderHour: user.reminderHour ?? null, role: user.role },
+    game,
+    live,
     streak,
     unread: u?.n ?? 0,
     index: circle[0] ? [...index, { group: 'Círculo', title: circle[0].name, sub: 'Tu círculo de práctica', href: '/circulos', cover: null }] : index,

@@ -34,7 +34,17 @@ pnpm dev                        # http://localhost:4200
 pnpm worker                     # en otra terminal: procesa eventos nuevos (XP, logros, recordatorios)
 ```
 
-Para entrar, ve a `/entrar` y elige una alumna de demo (no hay contraseña). `/fuegos` es el enlace público de la práctica gratuita y no deja navegar al resto de la plataforma.
+Para entrar, ve a `/entrar` con una de las cuentas de demo (correo y contraseña). `/fuegos` es el enlace público de la práctica gratuita y no deja navegar al resto de la plataforma.
+
+### Cuentas de demo
+
+| Rol | Correo | Contraseña | Qué puede hacer |
+|---|---|---|---|
+| Administración | `admin@demo.test` | `Indigo-Admin-2026` | Todo + abrir y cerrar clases en vivo |
+| Equipo (colaborador) | `equipo@demo.test` | `Indigo-Equipo-2026` | Moderar el chat en vivo (fijar / ocultar) |
+| Alumna | `alumna@demo.test` | `Indigo-Alumna-2026` | 4 cursos comprados, 45 días de historia |
+
+Son contraseñas de staging. Para cambiarlas sin borrar datos: `ACCOUNT_PASSWORD_ADMIN=… pnpm accounts:demo` (también `_EQUIPO` y `_ALUMNA`).
 
 ## Datos de demo
 
@@ -42,10 +52,10 @@ Para entrar, ve a `/entrar` y elige una alumna de demo (no hay contraseña). `/f
 
 El seed crea:
 
-- 30 alumnas inventadas (`alumna01@demo.test` … `alumna30@demo.test`);
+- 3 cuentas (administración, equipo y alumna) con roles y contraseña;
 - 4 cursos de muestra con módulos, más la práctica Fuegos;
 - 45 días de historia, procesados con el mismo motor del worker: XP, días, metas, logros y el círculo de la semana;
-- comentarios y notificaciones de ejemplo.
+- comentarios, notificaciones y una clase en vivo pasada con su chat.
 
 Las portadas se generan en la UI (degradado por curso + título + isotipo) cuando un curso no tiene imagen.
 
@@ -72,14 +82,32 @@ Las portadas se generan en la UI (degradado por curso + título + isotipo) cuand
 | `pnpm db:generate` | Genera una migración Drizzle a partir de `src/db/schema.ts` (solo cambios **aditivos**) |
 | `pnpm db:migrate` | Aplica migraciones y triggers |
 | `pnpm db:seed:demo` | Carga los datos de demo |
-| `pnpm session:token -- alumna01@demo.test` | JWT de sesión de una alumna de demo |
+| `pnpm accounts:demo` | Crea/actualiza solo las 3 cuentas de demo (`-- --purge-old` borra las 30 alumnas viejas) |
+| `pnpm session:token -- alumna@demo.test` | JWT de sesión de una cuenta |
 
 ### Pruebas
 
 ```bash
 npx playwright install chromium          # una vez
-IRB_SESSION=$(pnpm -s session:token) BASE_URL=http://localhost:4200 pnpm test
+IRB_SESSION=$(pnpm -s session:token alumna@demo.test) BASE_URL=http://localhost:4200 pnpm test
 ```
+
+## Tema día / noche
+
+El modo **día** es el predeterminado (papel crema, tinta índigo, oro envejecido); el modo noche es el Rayo original. El tema vive en la cookie `irb_theme` (`light` | `dark`) y el servidor lo pinta en `<html data-theme>`, sin parpadeo. Los roles de color de noche están en `rayo.css`; los de día en `day.css`. Para colores nuevos usa los canales `rgb(var(--fg) / a)`, `rgb(var(--bg) / a)` y `rgb(var(--gold) / a)`, que cambian solos con el tema. Portadas, reproductor y la "obra" del ingreso se quedan nocturnos en los dos temas.
+
+## Gamificación
+
+Un camino, no un casino: todo es determinista y visible en `/camino`.
+
+- **XP** por acciones verificadas (`gamification_rules`, editable sin deploy), con topes diarios en notas y comentarios.
+- **Misiones del día** (`src/lib/missions.ts`): meta de práctica, una clase y una nota o un aporte (rota por día). Las tres dan el bono *Día completo*.
+- **10 etapas** con desbloqueos, **logros** con barra de avance, racha **semanal** pausable y ocultable.
+- Celebraciones con el espectro (`components/game/celebrate.ts`) al subir de etapa, ganar un logro o completar el día; respetan `prefers-reduced-motion`.
+
+## En vivo
+
+`/en-vivo`: la administración abre una sala con su **cámara** (WebRTC directo a cada persona, ideal hasta ~25) o con un **enlace de YouTube/Vimeo** para audiencias grandes. Chat en tiempo real con preguntas, reacciones, mensajes fijados y moderación del equipo; al abrir la sala llega un aviso a todas. La señalización viaja por `NOTIFY live` → SSE (`/api/live/[id]/stream`) y `POST /api/live/[id]/signal`. Acompañar una clase suma XP una vez por sesión. Para redes corporativas estrictas configura `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL`.
 
 ## Reglas del proyecto
 
