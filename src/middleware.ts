@@ -7,12 +7,14 @@ const KIOSK_OK = new Set(['/fuegos', '/offline']);
  * - Pasa la ruta al layout del curso (x-pathname) para que renderice en el servidor la clase actual.
  * - Da una identidad anónima a quien abre una práctica gratuita sin cuenta (XP y presencia sin login).
  * - Enlace público /fuegos: quien llega por ahí sin sesión queda marcado y cualquier otra página lo devuelve a /fuegos.
+ *   /entrar y tener sesión quitan la marca (si no, quien abrió el regalo una vez no podía volver a entrar).
  */
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const signedIn = !!req.cookies.get('irb_session');
   const isFile = /\.[a-z0-9]+$/i.test(path);
-  if (!signedIn && !isFile && !KIOSK_OK.has(path) && req.cookies.get(KIOSK)) {
+  const releaseKiosk = !!req.cookies.get(KIOSK) && (signedIn || path === '/entrar');
+  if (!signedIn && !isFile && !KIOSK_OK.has(path) && !releaseKiosk && req.cookies.get(KIOSK)) {
     // detrás de nginx nextUrl apunta a localhost:4200: se usa el host público que reenvía el proxy
     const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? 'staging-academia.irbximena.com';
     const proto = req.headers.get('x-forwarded-proto') ?? 'https';
@@ -28,7 +30,8 @@ export function middleware(req: NextRequest) {
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 24);
     res.cookies.set('irb_anon', id, { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge: 60 * 60 * 24 * 365 });
   }
-  if (path === '/fuegos' && !signedIn && !req.cookies.get(KIOSK)) res.cookies.set(KIOSK, '1', { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge: 60 * 60 * 24 * 90 });
+  if (releaseKiosk) res.cookies.delete(KIOSK);
+  else if (path === '/fuegos' && !signedIn && !req.cookies.get(KIOSK)) res.cookies.set(KIOSK, '1', { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge: 60 * 60 * 24 * 90 });
   return res;
 }
 
