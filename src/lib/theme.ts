@@ -1,4 +1,4 @@
-/** Tema de la interfaz: día (por defecto) o noche. Vive en una cookie para pintar el tema correcto desde el servidor, sin parpadeo. */
+/** Tema de la interfaz: día (el principal, por defecto para todas) o noche (opcional, botón sol/luna). Vive en una cookie para pintar el tema correcto desde el servidor, sin parpadeo. */
 export type Theme = 'light' | 'dark';
 export const THEME_COOKIE = 'irb_theme';
 export const DEFAULT_THEME: Theme = 'light';

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/icon.svg', apple: '/icons/apple-180.png' },
-  appleWebApp: { capable: true, title: 'IRB®', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'IRB®', statusBarStyle: 'default' },
 };
 
 export async function generateViewport(): Promise<Viewport> {

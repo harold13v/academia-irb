@@ -7,8 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Prácticas y cursos de IRB® con Ximena Duque Valencia',
     start_url: '/',
     display: 'standalone',
-    background_color: '#07061f',
-    theme_color: '#07061f',
+    // la app instalada abre en modo día (el tema principal): pantalla de inicio y barra en el lienzo lavanda
+    background_color: '#eceaf7',
+    theme_color: '#eceaf7',
     lang: 'es',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
