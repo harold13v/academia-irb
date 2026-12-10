@@ -52,7 +52,7 @@ void main(){
   col=mix(col,col*.62+vec3(.008,.006,.03),uDim);
   if(uDay>.001){
     // modo día: papel crema; el haz y las nubes índigo se vuelven veladuras de color (multiplicar), nunca manchas oscuras
-    vec3 paper=vec3(.984,.973,.95);
+    vec3 paper=vec3(.925,.918,.969); // lienzo lavanda de día (#eceaf7, color.css)
     float lum=dot(col,vec3(.3,.59,.11));
     vec3 hue=col/(max(col.r,max(col.g,col.b))+.001);
     vec3 day=paper*mix(vec3(1.),hue*vec3(.94,.92,1.),clamp(lum*.85,0.,.26)*(1.-.5*uDim));
