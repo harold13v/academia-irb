@@ -14,6 +14,8 @@ import { useUnread } from './notifications';
 const CommandMenu = dynamic(() => import('./command').then((x) => x.CommandMenu), { ssr: false });
 const ShortcutsDialog = dynamic(() => import('./command').then((x) => x.ShortcutsDialog), { ssr: false });
 const NotificationsPanel = dynamic(() => import('./notifications').then((x) => x.NotificationsPanel), { ssr: false });
+import { LevelChip } from '../game/level-chip';
+import { ThemeToggle } from '../theme-toggle';
 import { StreakPill } from './streak';
 import { Avatar, Icon, Isotype, btn } from './ui';
 
@@ -62,11 +64,12 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
 const NAV = [
   { href: '/', label: 'Inicio', icon: 'home' },
   { href: '/cursos', label: 'Cursos', icon: 'school' },
+  { href: '/en-vivo', label: 'En vivo', icon: 'live_tv' },
   { href: '/circulos', label: 'Círculos', icon: 'groups' },
 ];
 const PATH = [
-  { href: '/perfil#progreso', label: 'Progreso', icon: 'insights' },
-  { href: '/perfil#logros', label: 'Logros', icon: 'emoji_events' },
+  { href: '/camino', label: 'Mi camino', icon: 'route' },
+  { href: '/camino#logros', label: 'Logros', icon: 'emoji_events' },
   { href: '/perfil#certificados', label: 'Certificados', icon: 'workspace_premium' },
 ];
 const isCur = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
@@ -87,11 +90,17 @@ function Sidebar({ initialCollapsed }: { initialCollapsed: boolean }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [toggle]);
+  const live = shell.data.live;
   const item = (n: { href: string; label: string; icon: string }) => (
     <Link key={n.href} href={n.href} className="sb-item" aria-current={isCur(path, n.href) ? 'page' : undefined} title={collapsed ? n.label : undefined}>
       {isCur(path, n.href) && <m.span layoutId="sb-ind" className="sb-ind" transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} />}
       <Icon name={n.icon} />
       <span className="sb-label">{n.label}</span>
+      {n.href === '/en-vivo' && live && (
+        <span className="sb-live" title={`En vivo: ${live.title}`}>
+          <span className="live-dot" /> <span className="sb-label">Ahora</span>
+        </span>
+      )}
     </Link>
   );
   return (
@@ -170,7 +179,7 @@ export function UserMenu({ name, size = 24 }: { name: string; size?: 24 | 32 }) 
 
 export function TopBar() {
   const shell = useShell()!;
-  const { user, streak, next } = shell.data;
+  const { user, streak, next, game, live } = shell.data;
   const unread = useUnread(shell.data.unread);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -194,8 +203,15 @@ export function TopBar() {
         </button>
       </div>
       <div className="topbar-actions">
+        <ThemeToggle />
         {user ? (
           <>
+            {live && (
+              <Link href="/en-vivo" className="live-pill">
+                <span className="live-dot" /> En vivo
+              </Link>
+            )}
+            {game && <LevelChip initial={game} />}
             {streak && <StreakPill streak={streak} />}
             <button type="button" className="icon-btn" onClick={shell.openNotifs} aria-label={unread ? `Notificaciones, ${unread} sin leer` : 'Notificaciones'}>
               <Icon name="notifications" />
@@ -226,7 +242,7 @@ export function MobileNav() {
     { href: '/', label: 'Inicio', icon: 'home' },
     { href: '/cursos', label: 'Cursos', icon: 'school' },
     { href: shell.data.next?.href ?? '/practicas/fuegos', label: 'Práctica', icon: 'self_improvement' },
-    { href: '/circulos', label: 'Círculos', icon: 'groups' },
+    { href: '/camino', label: 'Camino', icon: 'route' },
     { href: shell.data.user ? '/perfil' : '/entrar', label: 'Perfil', icon: 'person' },
   ];
   return (

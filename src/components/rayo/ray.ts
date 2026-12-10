@@ -10,7 +10,7 @@ const PAL = SPECTRUM.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2),
 
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision mediump float;
-uniform vec2 uRes;uniform float uTime,uLove,uBeam,uFlash,uDim;uniform vec2 uMouse;uniform vec3 uPal[8];
+uniform vec2 uRes;uniform float uTime,uLove,uBeam,uFlash,uDim,uDay;uniform vec2 uMouse;uniform vec3 uPal[8];
 float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
@@ -50,10 +50,18 @@ void main(){
   vec2 v=uv-.5;float vig=pow(dot(v,v)*1.5625,1.1);
   col*=1.-.55*vig;
   col=mix(col,col*.62+vec3(.008,.006,.03),uDim);
+  if(uDay>.001){
+    // modo día: papel crema; el haz y las nubes índigo se vuelven veladuras de color (multiplicar), nunca manchas oscuras
+    vec3 paper=vec3(.984,.973,.95);
+    float lum=dot(col,vec3(.3,.59,.11));
+    vec3 hue=col/(max(col.r,max(col.g,col.b))+.001);
+    vec3 day=paper*mix(vec3(1.),hue*vec3(.94,.92,1.),clamp(lum*.85,0.,.26)*(1.-.5*uDim));
+    col=mix(col,day,uDay);
+  }
   gl_FragColor=vec4(col,1.);
 }`;
 
-export type RayState = { love: number; beam: number; flash: number; dim: number; mx: number; my: number };
+export type RayState = { love: number; beam: number; flash: number; dim: number; mx: number; my: number; day: number };
 
 export function createRay(canvas: HTMLCanvasElement, coarse: boolean) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
@@ -76,7 +84,7 @@ export function createRay(canvas: HTMLCanvasElement, coarse: boolean) {
   const loc = gl.getAttribLocation(pr, 'p');
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['uRes', 'uTime', 'uLove', 'uBeam', 'uFlash', 'uDim', 'uMouse', 'uPal'].map((k) => [k, gl.getUniformLocation(pr, k)]));
+  const U = Object.fromEntries(['uRes', 'uTime', 'uLove', 'uBeam', 'uFlash', 'uDim', 'uDay', 'uMouse', 'uPal'].map((k) => [k, gl.getUniformLocation(pr, k)]));
   gl.uniform3fv(U.uPal!, new Float32Array(PAL.flat()));
 
   // el fondo es difuso: se dibuja a una fracción de la resolución y el navegador lo escala
@@ -115,6 +123,7 @@ export function createRay(canvas: HTMLCanvasElement, coarse: boolean) {
       gl.uniform1f(U.uBeam!, s.beam);
       gl.uniform1f(U.uFlash!, s.flash);
       gl.uniform1f(U.uDim!, s.dim);
+      gl.uniform1f(U.uDay!, s.day);
       gl.uniform2f(U.uMouse!, s.mx, s.my);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

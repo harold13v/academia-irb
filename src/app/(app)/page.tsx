@@ -12,6 +12,10 @@ import { getMyCourses, getOutline, type MyCourse } from '@/server/data';
 import { getContinue, moduleCounts } from '@/server/home';
 import { currentUser } from '@/server/session';
 import { circleToday } from '@/server/social';
+import { getGameMini } from '@/server/game';
+import { liveNow } from '@/server/live';
+import { LevelRing } from '@/components/game/level-ring';
+import { MissionsCard } from '@/components/game/missions';
 
 export const metadata: Metadata = { title: 'Inicio' };
 
@@ -107,7 +111,15 @@ export default async function Home() {
       </div>
     );
 
-  const [courses, cont, mods, circle] = await Promise.all([getMyCourses(user.id), getContinue(user.id), moduleCounts(), circleToday(user.id, user.timezone)]);
+  const [courses, cont, mods, circle, game, live] = await Promise.all([
+    getMyCourses(user.id),
+    getContinue(user.id),
+    moduleCounts(),
+    circleToday(user.id, user.timezone),
+    getGameMini(`u:${user.id}`, user.dailyGoalMin, user.timezone),
+    liveNow(),
+  ]);
+  const lvlPct = game.next !== null ? (game.xp - game.floor) / Math.max(1, game.next - game.floor) : 1;
   const resume = courses.find((c) => c.lastLessonSlug && c.done < c.total);
   const first = !resume ? courses.find((c) => c.done < c.total) : undefined;
   const firstOutline = first ? await getOutline(first.slug) : null;
@@ -148,6 +160,49 @@ export default async function Home() {
       ) : fuegos ? (
         <Hero over="Siguiente paso" title={fuegos.title} sub={fuegos.subtitle} href="/practicas/fuegos" cta="Practicar" cover={fuegos.cover} meta={minutes(fuegos.totalS)} />
       ) : null}
+
+      {live && (
+        <Link href="/en-vivo" className="live-banner">
+          <span className="live-banner-dot">
+            <span className="live-dot" />
+          </span>
+          <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+            <span className="t-overline">En vivo ahora</span>
+            <b className="clamp1">{live.title}</b>
+          </span>
+          <span className={btn('primary', 'md')}>
+            Unirme <Icon name="arrow_forward" />
+          </span>
+        </Link>
+      )}
+
+      <section aria-labelledby="tu-dia" className="reveal">
+        <div className="section-h">
+          <Title as="h2" id="tu-dia" className="t-modal" text="Tu" em="día" />
+          <Link href="/camino" className={btn('plain', 'sm')}>
+            Mi camino <Icon name="chevron_right" />
+          </Link>
+        </div>
+        <div className="home-day">
+          <MissionsCard initial={game} />
+          <Link href="/camino" className="card interactive home-level">
+            <LevelRing value={lvlPct} size={96} stroke={5}>
+              <span className="cm-goal-n tnum">{game.level}</span>
+              <span className="cm-goal-l">etapa</span>
+            </LevelRing>
+            <span className="stack" style={{ gap: 6, minWidth: 0 }}>
+              <span className="t-overline c-variant">Etapa {game.level}</span>
+              <b className="t-card" style={{ fontFamily: 'var(--font-serif)', fontSize: 30, fontWeight: 400 }}>
+                {game.levelName}
+              </b>
+              <span className="t-body-m c-variant tnum">{game.next !== null ? `${(game.next - game.xp).toLocaleString('es-CO')} XP para la siguiente` : 'Llegaste a la última etapa'}</span>
+              <span className="home-level-bar">
+                <span style={{ transform: `scaleX(${Math.max(0.02, lvlPct)})` }} />
+              </span>
+            </span>
+          </Link>
+        </div>
+      </section>
 
       {goals.length > 0 && (
         <section aria-labelledby="goals" className="reveal">

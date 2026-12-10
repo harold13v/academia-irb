@@ -2,7 +2,9 @@
 
 import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { z } from 'zod';
+import { DUMMY_HASH, verifyPassword } from '@/lib/password';
 import { sql } from '@/db';
 import { emit } from './events';
 import { rateLimit, redis } from './redis';
@@ -79,12 +81,24 @@ export async function updatePrefs(input: z.infer<typeof Prefs>): Promise<ActionR
   return { ok: true };
 }
 
-export async function signInAsTest(form: FormData) {
-  const email = String(form.get('email') ?? '');
-  const [u] = await sql<{ id: string }[]>`select id from users where email = ${email} and is_test`;
-  if (!u) redirect('/entrar?error=1');
-  await createSession(u.id);
-  redirect(String(form.get('next') || '/'));
+const SignIn = z.object({ email: z.string().trim().toLowerCase().email().max(200), password: z.string().min(1).max(200) });
+export type SignInState = { error?: string; field?: 'email' | 'password'; email?: string } | null;
+
+/** Ingreso con correo y contraseña. Mismo mensaje para correo o contraseña equivocados (no revela qué cuentas existen). */
+export async function signIn(_prev: SignInState, form: FormData): Promise<SignInState> {
+  const raw = { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') };
+  const v = SignIn.safeParse(raw);
+  if (!v.success) return raw.email.includes('@') ? { error: 'Escribe tu contraseña.', field: 'password', email: raw.email } : { error: 'Escribe un correo válido.', field: 'email', email: raw.email };
+  const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0]!.trim() || 'local';
+  if (!(await rateLimit(`login:${ip}`, 20, 600)) || !(await rateLimit(`login:${v.data.email}`, 8, 600)))
+    return { error: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', email: v.data.email };
+  const [u] = await sql<{ id: string; password_hash: string | null }[]>`select id, password_hash from users where lower(email) = ${v.data.email}`;
+  const ok = await verifyPassword(v.data.password, u?.password_hash ?? DUMMY_HASH);
+  if (!u || !ok) return { error: 'El correo o la contraseña no coinciden.', field: 'password', email: v.data.email };
+  await sql`update users set last_login_at = now() where id = ${u.id}`;
+  await createSession(u.id, form.get('remember') === 'on');
+  const next = String(form.get('next') || '/');
+  redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/');
 }
 
 export async function signOut() {

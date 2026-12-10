@@ -54,7 +54,8 @@ export function Atmosphere() {
     let mode: Mode = modeOf(location.pathname);
     // sin mouse, el haz descansa hacia el borde derecho para no cruzar el texto
     const restX = coarse ? 0.86 : 0.5;
-    const s: RayState = { love: TARGET[mode].love, beam: TARGET[mode].beam, flash: 0, dim: TARGET[mode].dim, mx: restX, my: 0.55 };
+    const isDay = () => root.dataset.theme === 'irb-light';
+    const s: RayState = { love: TARGET[mode].love, beam: TARGET[mode].beam, flash: 0, dim: TARGET[mode].dim, mx: restX, my: 0.55, day: isDay() ? 1 : 0 };
     let tmx = restX,
       tmy = 0.55,
       scroll = 0,
@@ -79,6 +80,9 @@ export function Atmosphere() {
       s.my += (tmy - s.my) * (animated() ? 0.045 : 1);
       s.beam += (tg.beam - s.beam) * k;
       s.dim += (tg.dim - s.dim) * k;
+      const dayT = isDay() ? 1 : 0;
+      s.day += (dayT - s.day) * (reduce ? 1 : 0.12);
+      if (Math.abs(dayT - s.day) < 0.002) s.day = dayT;
       s.love += (Math.max(tg.love, Math.min(1, scroll * 1.1) * 0.8) - s.love) * k;
       if (flashT) {
         const e = (now - flashT) / 700;
@@ -92,7 +96,7 @@ export function Atmosphere() {
         dot.current!.style.transform = `translate3d(${cx}px,${cy}px,0)`;
       }
       // en modo quieto se dibuja un par de cuadros y se detiene: cero costo mientras corre el video
-      const moving = animated() || flashT || (cursorOn && Math.abs(cx - px) + Math.abs(cy - py) > 0.5);
+      const moving = animated() || flashT || s.day !== (isDay() ? 1 : 0) || (cursorOn && Math.abs(cx - px) + Math.abs(cy - py) > 0.5);
       if (moving) still = 0;
       else still++;
       if (still < 3) raf = requestAnimationFrame(frame);
@@ -190,6 +194,7 @@ export function Atmosphere() {
       kick();
     };
 
+    addEventListener('irb:theme', kick);
     addEventListener('pointermove', onMove, { passive: true });
     if (cursorOn) {
       addEventListener('pointerover', onOver, { passive: true });
@@ -204,6 +209,7 @@ export function Atmosphere() {
     kick();
     return () => {
       cancelAnimationFrame(raf);
+      removeEventListener('irb:theme', kick);
       removeEventListener('pointermove', onMove);
       removeEventListener('pointerover', onOver);
       document.removeEventListener('pointerout', onLeave);

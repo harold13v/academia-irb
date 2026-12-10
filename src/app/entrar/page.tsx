@@ -1,78 +1,95 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Eyebrow, Title } from '@/components/rayo/title';
-import { Icon, btn } from '@/components/sin/ui';
-import { sql } from '@/db';
-import { signInAsTest } from '@/server/actions';
+import { redirect } from 'next/navigation';
+import { LoginForm } from '@/components/auth/login-form';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Isotype } from '@/components/sin/ui';
+import { currentUser } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Entrar' };
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next, error } = await searchParams;
-  const testers = await sql<{ email: string; name: string }[]>`select email, name from users where is_test order by name limit 30`;
+/**
+ * Ingreso: a la izquierda la "obra" (noche índigo, órbitas y el haz del espectro) en ambos temas;
+ * a la derecha el formulario sobre el lienzo del tema elegido. En móvil la obra queda como banda superior.
+ */
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  const safeNext = next?.startsWith('/') && !next.startsWith('//') ? next : '/';
+  // con currentUser (no solo el JWT): una cookie de una cuenta borrada no debe crear un bucle de redirecciones
+  if (await currentUser()) redirect(safeNext);
   return (
-    <main className="signin">
-      <header className="signin-top">
-        <Link href="/" aria-label="Academia IRB® · inicio">
-          <Image src="/brand/irb-ximena.png" alt="IRB® Ximena Duque Valencia" width={150} height={26} priority />
-        </Link>
-        <p className="signin-tag">
-          <b>Indigo</b> · <b>Ray</b> · <b>Balancing</b>
-          <br />
-          Academia de evolución de la conciencia
-        </p>
-      </header>
-
-      <div className="signin-copy">
-        <Eyebrow>Academia IRB®</Eyebrow>
-        <Title text="Tu práctica" em="empieza aquí." />
-        <p className="signin-lead">Cursos, programas y prácticas guiadas con Ximena Duque Valencia. Retoma donde quedaste, a tu ritmo, desde cualquier pantalla.</p>
-
-        <div className="signin-box">
-          <p className="signin-note">Staging: el ingreso con tu contraseña de siempre y con enlace al correo llega en la fase de migración. Por ahora entra con una alumna de prueba.</p>
-          {error && (
-            <p className="risk-note" role="alert">
-              <Icon name="error" /> No encontramos esa cuenta de prueba.
+    <main className="auth">
+      <section className="auth-art" aria-hidden="true">
+        <div className="auth-art-in">
+          <span className="auth-beam" />
+          <span className="auth-orbit o1" />
+          <span className="auth-orbit o2" />
+          <span className="auth-orbit o3" />
+          <div className="auth-quote">
+            <p className="auth-over">Academia IRB® · Indigo Ray Balancing</p>
+            <p className="auth-line">
+              Tu práctica <em>empieza aquí.</em>
             </p>
-          )}
-          <form action={signInAsTest} className="stack" style={{ gap: 12 }}>
-            <input type="hidden" name="next" value={next?.startsWith('/') ? next : '/'} />
-            <label htmlFor="email">Alumna de prueba</label>
-            <select id="email" name="email" className="field">
-              {testers.map((t) => (
-                <option key={t.email} value={t.email}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-            <button className={btn('primary', 'lg', 'wide')} type="submit" data-magnetic>
-              Entrar a mi práctica <span aria-hidden="true">→</span>
-            </button>
-          </form>
-          <Link href="/practicas/fuegos" className={btn('plain', 'md', 'wide')}>
-            Probar la práctica gratuita · Fuegos
+            <p className="auth-cap">Cursos, programas y prácticas guiadas con Ximena Duque Valencia. Retoma donde quedaste, a tu ritmo, desde cualquier pantalla.</p>
+            <ul className="auth-stats">
+              <li>
+                <b>200 mil+</b> personas
+              </li>
+              <li>
+                <b>18</b> países
+              </li>
+              <li>
+                <b>20</b> años
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="auth-panel">
+        <header className="auth-top">
+          <Link href="/" className="auth-brand" aria-label="Academia IRB® · inicio">
+            <Isotype size={34} />
+            <span>
+              <b>IRB®</b> Academia
+            </span>
+          </Link>
+          <ThemeToggle variant="pill" />
+        </header>
+
+        <div className="auth-card">
+          <p className="auth-eyebrow">
+            <span className="auth-dot" /> Bienvenida de vuelta
+          </p>
+          <h1 className="auth-title">
+            Entra a tu <em>práctica</em>
+          </h1>
+          <p className="auth-sub">Usa el correo y la contraseña de tu cuenta de la Academia.</p>
+          <LoginForm next={safeNext} />
+          <div className="auth-or">
+            <span>o</span>
+          </div>
+          <Link href="/practicas/fuegos" className="auth-free">
+            <span className="auth-free-ico" aria-hidden="true">
+              <span className="ms fill">self_improvement</span>
+            </span>
+            <span className="auth-free-txt">
+              <b>Prueba la práctica gratuita</b>
+              <span>Fuegos · 27 minutos, sin cuenta</span>
+            </span>
+            <span className="ms" aria-hidden="true">
+              arrow_forward
+            </span>
           </Link>
         </div>
 
-        <p className="signin-stats">
-          <span>
-            <b>200 mil+</b> personas
+        <footer className="auth-foot">
+          <span className="ms" aria-hidden="true">
+            lock
           </span>
-          <span>
-            <b>18</b> países
-          </span>
-          <span>
-            <b>20</b> años
-          </span>
-        </p>
-      </div>
-
-      <div className="signin-art" aria-hidden="true">
-        <span className="orbit" />
-        <span className="orbit" />
-        <Image src="/brand/ximena.webp" alt="" fill priority sizes="(min-width: 960px) 620px, 78vw" />
-      </div>
+          Conexión cifrada · ¿No puedes entrar? <Link href="/ayuda">Escríbenos</Link>
+        </footer>
+      </section>
     </main>
   );
 }

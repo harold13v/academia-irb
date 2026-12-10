@@ -38,6 +38,9 @@ export const users = pgTable('users', {
   reminderHour: smallint('reminder_hour'),
   staffBadge: text('staff_badge'),
   isTest: boolean('is_test').notNull().default(false),
+  /** admin | colaborador | alumno (migración aditiva 0002) */
+  role: text('role').notNull().default('alumno'),
+  lastLoginAt: ts('last_login_at'),
   createdAt: ts('created_at').notNull().defaultNow(),
 });
 
@@ -365,6 +368,46 @@ export const streakWeekPauses = pgTable(
     createdAt: ts('created_at').notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.subject, t.weekStart] })],
+);
+
+/* ───────────── En vivo · migración aditiva 0002 ───────────── */
+
+/** Una transmisión: la abre el equipo (admin) con su cámara (WebRTC) o con un enlace externo (YouTube/Vimeo). */
+export const liveSessions = pgTable(
+  'live_sessions',
+  {
+    id: serial('id').primaryKey(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    hostId: uuid('host_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    /** scheduled | live | ended */
+    status: text('status').notNull().default('live'),
+    /** camera (WebRTC desde el navegador) | embed (YouTube / Vimeo en vivo) */
+    mode: text('mode').notNull().default('camera'),
+    embedUrl: text('embed_url'),
+    scheduledFor: ts('scheduled_for'),
+    startedAt: ts('started_at'),
+    endedAt: ts('ended_at'),
+    peakViewers: integer('peak_viewers').notNull().default(0),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  // "¿hay algo en vivo ahora?" y la agenda
+  (t) => [index('live_status').on(t.status, t.startedAt.desc())],
+);
+
+/** Chat de la transmisión (queda guardado con la sesión). */
+export const liveMessages = pgTable(
+  'live_messages',
+  {
+    id: serial('id').primaryKey(),
+    sessionId: integer('session_id').notNull().references(() => liveSessions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    /** msg | question | pinned | removed */
+    kind: text('kind').notNull().default('msg'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('live_msg_session').on(t.sessionId, t.id)],
 );
 
 export type Lesson = typeof lessons.$inferSelect;

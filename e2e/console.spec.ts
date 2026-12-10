@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  * Sesión: IRB_SESSION=<jwt de una alumna de prueba> (sin ella, las rutas privadas redirigen a /entrar).
  */
 // rutas de los datos de demo; en staging se sobreescriben con E2E_ROUTES="/,/cursos/<slug>,..." (separadas por coma)
-const ROUTES = process.env.E2E_ROUTES?.split(',') ?? ['/', '/cursos', '/cursos/respiracion-consciente', '/cursos/respiracion-consciente/bienvenida', '/practicas/fuegos', '/perfil', '/circulos', '/ayuda', '/entrar', '/_design'];
+const ROUTES = process.env.E2E_ROUTES?.split(',') ?? ['/', '/cursos', '/cursos/respiracion-consciente', '/cursos/respiracion-consciente/bienvenida', '/practicas/fuegos', '/perfil', '/camino', '/en-vivo', '/circulos', '/ayuda', '/entrar', '/_design'];
 
 test.beforeEach(async ({ context, baseURL }) => {
   const jwt = process.env.IRB_SESSION;

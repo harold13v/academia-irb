@@ -24,6 +24,13 @@ export function ensureHub() {
     listener.listen('circle', (id) => hub.emit(`c:${id}`)),
     // UI Sinapsis: notificación nueva (payload = user_id)
     listener.listen('notify', (uid) => hub.emit(`n:${uid}`)),
+    // En vivo: señalización WebRTC, chat, reacciones y estado (payload JSON con el id de la sesión en "s")
+    listener.listen('live', (p) => {
+      try {
+        const d = JSON.parse(p) as { s: number };
+        hub.emit(`l:${d.s}`, d);
+      } catch {}
+    }),
   ]).then(() => undefined);
   return g.hubReady;
 }

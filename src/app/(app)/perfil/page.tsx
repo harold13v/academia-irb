@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { HideStreakRow, Settings, ShareButton } from '@/components/sin/settings';
 import { PauseButton, StreakCopy, WeekRow } from '@/components/sin/streak';
 import { Ticker } from '@/components/sin/motion';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, CoverArt, Empty, Icon, Lotus, Progress, Tag, btn } from '@/components/sin/ui';
 import { BLUR } from '@/lib/blur';
 import { signOut } from '@/server/actions';
@@ -185,6 +186,15 @@ export default async function Profile() {
       <section id="ajustes" style={{ scrollMarginTop: 80 }}>
         <div className="section-h">
           <Title as="h2" className="t-modal" text="Ajustes" />
+        </div>
+        <div className="card pad" style={{ marginBottom: 16 }}>
+          <div className="pref-row">
+            <span className="stack">
+              <b className="t-label-l">Apariencia</b>
+              <span className="t-body-m c-variant">Modo día (papel y tinta) o modo noche (índigo). Se recuerda en este dispositivo.</span>
+            </span>
+            <ThemeToggle variant="pill" />
+          </div>
         </div>
         <Settings reminderHour={user.reminderHour ?? null} sound={user.soundOn} goal={user.dailyGoalMin} circles={user.circlesOptIn} />
         <form action={signOut} style={{ marginTop: 24 }}>
