@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/auth/login-form';
@@ -10,7 +9,7 @@ import { currentUser } from '@/server/session';
 export const metadata: Metadata = { title: 'Entrar' };
 
 /**
- * Ingreso: a la izquierda la "obra" (noche índigo, Ximena, órbitas y el haz del espectro) en ambos temas;
+ * Ingreso: a la izquierda la "obra" (noche índigo, órbitas y el haz del espectro) en ambos temas;
  * a la derecha el formulario sobre el lienzo del tema elegido. En móvil la obra queda como banda superior.
  */
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -26,9 +25,6 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           <span className="auth-orbit o1" />
           <span className="auth-orbit o2" />
           <span className="auth-orbit o3" />
-          <div className="auth-portrait">
-            <Image src="/brand/ximena.webp" alt="" fill priority sizes="(min-width: 1100px) 560px, 80vw" />
-          </div>
           <div className="auth-quote">
             <p className="auth-over">Academia IRB® · Indigo Ray Balancing</p>
             <p className="auth-line">
