@@ -41,3 +41,6 @@ playwright-report/
 logs/
 *.log
 .DS_Store
+
+# volcados locales de Redis
+dump.rdb

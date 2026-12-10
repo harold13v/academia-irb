@@ -1,7 +1,7 @@
 /**
  * Crea o actualiza SOLO las 3 cuentas de demo (rol, nombre y contraseña) sin borrar nada más.
  *   pnpm accounts:demo                  crea/actualiza las cuentas
- *   pnpm accounts:demo -- --purge-old   además borra las 30 alumnas viejas (alumnaNN@demo.test)
+ *   pnpm accounts:demo -- --purge-old   además borra las 30 alumnas viejas (alumnaN@demo.test o alumnaN@staging.test, solo is_test)
  * Para cambiar una contraseña: ACCOUNT_PASSWORD_ADMIN=... (o _EQUIPO / _ALUMNA) pnpm accounts:demo
  */
 import postgres from 'postgres';
@@ -27,7 +27,7 @@ for (const a of ACCOUNTS) {
   console.log(`${a.role.padEnd(12)} ${a.email.padEnd(20)} ${a.password}`);
 }
 if (process.argv.includes('--purge-old')) {
-  const r = await sql`delete from users where email ~ '^alumna[0-9]{2}@demo\\.test$' and is_test returning id`;
+  const r = await sql`delete from users where email ~ '^alumna[0-9]+@(demo|staging)\\.test$' and is_test returning id`;
   console.log(`borradas ${r.length} alumnas de demo viejas`);
 }
 await sql.end();
